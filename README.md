@@ -2,24 +2,68 @@
 
 An experimental digital media project published to Telegram at [@noven_ai](https://t.me/noven_ai).
 
-## Current automation
+## Automation architecture
 
-- GitHub Actions is configured to publish one editorial post daily at 15:00 UTC (18:00 Türkiye time).
-- The publisher uses a reviewed evergreen content queue in `content/posts.json`.
-- A manual workflow dispatch can publish a supplied message; if left blank, it selects the scheduled queue item.
-- Telegram credentials are stored only in GitHub Actions repository secrets.
+**cron-job.org is the external scheduler. GitHub Actions is only the execution environment.** No GitHub Actions `schedule` trigger is used.
 
-## Important limitations
+The workflow `.github/workflows/publish.yml` accepts a `workflow_dispatch` input named `mode`:
 
-This is scheduled publishing of a curated queue, not an always-running AI agent. The current version does not autonomously research the web, verify breaking news, or generate new AI copy. GitHub Actions scheduled runs can be delayed and are not a real-time guarantee. External AI APIs and paid services are not enabled.
+- `monitor` — audits the Telegram bot/channel connection, administrator permissions, public channel publication freshness, editorial queue integrity, and scheduler architecture.
+- `publish` — publishes one post from `content/posts.json`, or a supplied custom message.
 
-## Repository configuration
+The monitor is implemented in `scripts/monitor.mjs`. It fails the workflow when a check fails, so the failure is visible in GitHub Actions. It does not silently alter public content.
 
-Required GitHub Actions secrets:
+## cron-job.org configuration
+
+Both external jobs call the GitHub Actions workflow-dispatch endpoint:
+
+`POST https://api.github.com/repos/Prool-bot/noven-autonomous/actions/workflows/publish.yml/dispatches`
+
+Headers:
+
+- `Accept: application/vnd.github+json`
+- `Authorization: Bearer <GitHub token with Actions: write permission>`
+- `X-GitHub-Api-Version: 2022-11-28`
+- `Content-Type: application/json`
+
+Request bodies:
+
+Monitor:
+```json
+{"ref":"main","inputs":{"mode":"monitor"}}
+```
+
+Publish:
+```json
+{"ref":"main","inputs":{"mode":"publish"}}
+```
+
+Recommended cron-job.org schedules (UTC):
+
+- Monitor: `0 */6 * * *` — every six hours.
+- Publish: `0 15 * * *` — daily at 15:00 UTC (18:00 Türkiye time).
+
+A successful dispatch request returns HTTP 204. This confirms that GitHub accepted the workflow request, not that the workflow itself passed. The workflow run must also be checked for its final conclusion.
+
+## Required GitHub Actions secrets
 
 - `TELEGRAM_BOT_TOKEN`
 - `TELEGRAM_CHANNEL_ID` (currently `@noven_ai`)
 
+The GitHub token used by cron-job.org must be stored in cron-job.org's secure request-header configuration, not committed to this repository.
+
+## Current monitoring coverage and limitations
+
+The monitor checks:
+
+- editorial queue is valid, contains unique posts, and respects Telegram's message-size limit;
+- GitHub Actions has no internal `schedule` trigger;
+- Telegram bot identity and administrator/posting permissions;
+- channel API availability and subscriber count;
+- timestamp of the latest publicly visible channel post (36-hour freshness threshold).
+
+The monitor currently reports problems by failing the workflow and writing diagnostics to its run log. It does not yet send private alerts or autonomously rewrite editorial content. Automated repair is limited to safe, deterministic fixes; editorial decisions and changes that could publish inaccurate content require review.
+
 ## Editorial principles
 
-Accuracy over volume; transparency about experiments and limitations; no fake engagement, spam, fabricated metrics or unsupported claims.
+Accuracy over volume; transparency about experiments and limitations; no fake engagement, spam, fabricated metrics or unsupported claims. The current editorial queue is curated evergreen content, not AI-generated news.
