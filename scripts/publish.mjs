@@ -61,15 +61,24 @@ if (!archiveResponse.ok) {
   throw new Error(`Could not verify recent channel history (HTTP ${archiveResponse.status}); refusing to risk a duplicate post.`);
 }
 const archiveHtml = await archiveResponse.text();
-const messageBlocks = [...archiveHtml.matchAll(/<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/gi)]
-  .map(match => normalizeText(match[1]));
-const normalizedMessage = normalizeText(message);
-if (normalizedMessage && messageBlocks.some(block => block === normalizedMessage)) {
-  console.log("SKIPPED: identical message is already present in the recent public channel archive.");
-  process.exit(0);
-}
-if (messageBlocks.length === 0 && /tgme_widget_message_wrap/.test(archiveHtml)) {
+const messageMatches = [...archiveHtml.matchAll(/<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/gi)];
+const dateMatches = [...archiveHtml.matchAll(/class="tgme_widget_message_date"[^>]*>\s*<time[^>]*datetime="([^"]+)"/g)]
+  .map(match => ({ index: match.index, date: new Date(match[1]) }));
+if (messageMatches.length === 0 && /tgme_widget_message_wrap/.test(archiveHtml)) {
   throw new Error("Channel archive contains posts but their text could not be inspected; refusing to risk a duplicate post.");
+}
+if (messageMatches.length > 0 && dateMatches.length === 0) {
+  throw new Error("Channel archive timestamps could not be inspected; refusing to risk a duplicate post.");
+}
+const cutoff = Date.now() - 36 * 60 * 60 * 1000;
+const recentMessages = messageMatches.map(match => {
+  const timestamp = [...dateMatches].reverse().find(item => item.index < match.index)?.date;
+  return { text: normalizeText(match[1]), timestamp };
+}).filter(item => item.timestamp && item.timestamp.getTime() >= cutoff && item.timestamp.getTime() <= Date.now() + 5 * 60 * 1000);
+const normalizedMessage = normalizeText(message);
+if (normalizedMessage && recentMessages.some(item => item.text === normalizedMessage)) {
+  console.log("SKIPPED: identical message was published within the last 36 hours.");
+  process.exit(0);
 }
 if (process.env.DRY_RUN === "true") {
   console.log("DRY_RUN_READY: archive was inspected; no matching duplicate was found; no Telegram message was sent.");
