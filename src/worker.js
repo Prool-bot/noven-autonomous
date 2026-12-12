@@ -264,6 +264,46 @@ form?.addEventListener("submit", async (event) => {
     }
     if (url.pathname === "/oauth/x/start") return handleStart(request, env);
     if (url.pathname === "/oauth/x/callback") return handleCallback(request, env);
+
+    if (url.pathname === "/oauth/x/preview") {
+      if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { Allow: "POST" });
+      if (!env.NOVEN_OAUTH_ADMIN_KEY || !env.OAUTH_KV || !env.OAUTH_ENCRYPTION_KEY) {
+        return json({ error: "Publisher preview is not configured." }, 503);
+      }
+      const form = await request.formData();
+      if (!await adminAllowed(request, env, form.get("admin_key"))) {
+        return json({ error: "Access denied or temporary attempt limit reached." }, 403);
+      }
+      const draft = String(form.get("text") || "").trim();
+      if (!draft) return json({ error: "Draft text is required." }, 400);
+      if (draft.length > 10000) return json({ error: "Draft exceeds the 10,000-character safety limit." }, 413);
+      let record;
+      try {
+        const encrypted = await env.OAUTH_KV.get(TOKEN_KEY);
+        if (!encrypted) return json({ error: "No X account is connected." }, 409);
+        record = await decrypt(encrypted, env.OAUTH_ENCRYPTION_KEY);
+      } catch {
+        return json({ error: "The stored X connection could not be read safely." }, 502);
+      }
+      if (!record?.tokens?.access_token || !record?.tokens?.refresh_token) {
+        return json({ error: "The stored X connection is incomplete; reconnect the account." }, 409);
+      }
+      const codePoints = Array.from(draft).length;
+      return json({
+        mode: "preview_only",
+        published: false,
+        x_api_called: false,
+        connected: true,
+        token_expires_at: record.expiresAt ? new Date(record.expiresAt).toISOString() : null,
+        draft,
+        length: {
+          unicode_code_points: codePoints,
+          basic_280_check: codePoints <= 280,
+          note: "This is a preliminary character count, not X's weighted character-count validation. URLs and some Unicode characters are weighted differently."
+        },
+        next_step: "Review the draft. This endpoint never publishes or sends the draft to X."
+      });
+    }
     if (url.pathname === "/oauth/x/refresh") return handleRefresh(request, env);
     if (url.pathname === "/oauth/x/health") {
       // Expose presence checks only. Never return secret values or lengths.
