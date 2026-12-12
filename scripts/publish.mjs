@@ -10,8 +10,8 @@ if (!token || !channel) {
 
 function normalizeText(value) {
   return value
-    .replace(/<br\\s*\\/?\\s*>/gi, "\\n")
-    .replace(/<\\/div>/gi, "\\n")
+    .replace(/<br\s*\/?\s*>/gi, "\n")
+    .replace(/<\/div>/gi, "\n")
     .replace(/<[^>]*>/g, "")
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
@@ -19,9 +19,9 @@ function normalizeText(value) {
     .replace(/&gt;/gi, ">")
     .replace(/&quot;/gi, '"')
     .replace(/&#39;/gi, "'")
-    .replace(/&#(\\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
     .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim()
     .toLocaleLowerCase("en");
 }
@@ -61,7 +61,7 @@ if (!archiveResponse.ok) {
   throw new Error(`Could not verify recent channel history (HTTP ${archiveResponse.status}); refusing to risk a duplicate post.`);
 }
 const archiveHtml = await archiveResponse.text();
-const messageBlocks = [...archiveHtml.matchAll(/<div class="tgme_widget_message_text[^"]*"[^>]*>([\\s\\S]*?)<\\/div>/gi)]
+const messageBlocks = [...archiveHtml.matchAll(/<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/gi)]
   .map(match => normalizeText(match[1]));
 const normalizedMessage = normalizeText(message);
 if (normalizedMessage && messageBlocks.some(block => block === normalizedMessage)) {
