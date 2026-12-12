@@ -1,20 +1,26 @@
-name: NOVEN Publisher — manual test
+name: NOVEN Publisher
 
 on:
   workflow_dispatch:
     inputs:
       message:
-        description: "Text to publish to the NOVEN Telegram channel"
-        required: true
+        description: "Optional manual message; leave empty to publish the scheduled editorial post"
+        required: false
         type: string
+  schedule:
+    - cron: "0 15 * * *" # Daily at 15:00 UTC (18:00 Türkiye time)
 
 permissions:
   contents: read
 
+concurrency:
+  group: noven-daily-publisher
+  cancel-in-progress: false
+
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 3
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
