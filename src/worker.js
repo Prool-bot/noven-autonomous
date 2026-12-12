@@ -95,10 +95,11 @@ async function refreshRecord(record, env) {
   });
   if (!res.ok) throw new Error("X rejected the refresh-token request.");
   const rotated = await res.json();
-  if (!rotated.access_token || !rotated.refresh_token) throw new Error("X did not return a complete rotated token set.");
+  if (!rotated.access_token) throw new Error("X did not return a new access token.");
+  // Some OAuth providers rotate refresh tokens; if X omits a replacement, retain the still-valid stored token.
   const next = {
     ...record,
-    tokens: rotated,
+    tokens: { ...rotated, refresh_token: rotated.refresh_token || record.tokens.refresh_token },
     account: record.account || null,
     savedAt: new Date().toISOString(),
     expiresAt: Date.now() + Number(rotated.expires_in || 7200) * 1000
