@@ -71,6 +71,10 @@ if (normalizedMessage && messageBlocks.some(block => block === normalizedMessage
 if (messageBlocks.length === 0 && /tgme_widget_message_wrap/.test(archiveHtml)) {
   throw new Error("Channel archive contains posts but their text could not be inspected; refusing to risk a duplicate post.");
 }
+if (process.env.DRY_RUN === "true") {
+  console.log("DRY_RUN_READY: archive was inspected; no matching duplicate was found; no Telegram message was sent.");
+  process.exit(0);
+}
 
 const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
   method: "POST",
