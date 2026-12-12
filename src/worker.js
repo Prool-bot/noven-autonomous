@@ -234,9 +234,18 @@ export default {
     if (url.pathname === "/oauth/x/callback") return handleCallback(request, env);
     if (url.pathname === "/oauth/x/refresh") return handleRefresh(request, env);
     if (url.pathname === "/oauth/x/health") {
+      // Expose presence checks only. Never return secret values or lengths.
+      const checks = {
+        x_client_id: typeof env.X_CLIENT_ID === "string" && env.X_CLIENT_ID.length > 0,
+        x_client_secret: typeof env.X_CLIENT_SECRET === "string" && env.X_CLIENT_SECRET.length > 0,
+        encryption_key: typeof env.OAUTH_ENCRYPTION_KEY === "string" && env.OAUTH_ENCRYPTION_KEY.length > 0,
+        admin_key: typeof env.NOVEN_OAUTH_ADMIN_KEY === "string" && env.NOVEN_OAUTH_ADMIN_KEY.length > 0,
+        kv_binding: Boolean(env.OAUTH_KV && typeof env.OAUTH_KV.get === "function" && typeof env.OAUTH_KV.put === "function")
+      };
       return json({
         service: "NOVEN X OAuth",
-        configured: Boolean(env.X_CLIENT_ID && env.X_CLIENT_SECRET && env.OAUTH_ENCRYPTION_KEY && env.NOVEN_OAUTH_ADMIN_KEY && env.OAUTH_KV),
+        configured: Object.values(checks).every(Boolean),
+        checks,
         redirect_uri: REDIRECT_URI
       });
     }
