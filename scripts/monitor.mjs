@@ -1,0 +1,107 @@
+import { readFile } from "node:fs/promises";
+
+const token = process.env.TELEGRAM_BOT_TOKEN;
+const channel = process.env.TELEGRAM_CHANNEL_ID || "@noven_ai";
+const expectedUsername = channel.replace(/^@/, "").toLowerCase();
+
+if (!token || !channel) throw new Error("Missing Telegram configuration.");
+
+async function telegram(method, payload = {}) {
+  const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  const data = await response.json();
+  if (!response.ok || !data.ok) {
+    throw new Error(`Telegram ${method} failed (HTTP ${response.status}).`);
+  }
+  return data.result;
+}
+
+const checks = [];
+const pass = (name, detail) => {
+  checks.push({ name, ok: true, detail });
+  console.log(`PASS: ${name} — ${detail}`);
+};
+const fail = (name, detail) => {
+  checks.push({ name, ok: false, detail });
+  console.error(`FAIL: ${name} — ${detail}`);
+};
+
+// 1. Editorial queue integrity.
+const raw = await readFile(new URL("../content/posts.json", import.meta.url), "utf8");
+const queue = JSON.parse(raw);
+if (!Array.isArray(queue.posts) || queue.posts.length < 3) {
+  fail("editorial queue", "Expected at least three posts.");
+} else {
+  const normalized = queue.posts.map(p => String(p).trim());
+  const unique = new Set(normalized.map(p => p.toLowerCase()));
+  if (normalized.some(p => !p || p.length > 4096 || p.length < 100)) {
+    fail("editorial queue", "A post is empty or outside the 100–4096 character range.");
+  } else if (unique.size !== normalized.length) {
+    fail("editorial queue", "Duplicate posts detected.");
+  } else {
+    pass("editorial queue", `${normalized.length} unique posts; all within Telegram limits.`);
+  }
+}
+
+// 2. Ensure GitHub Actions is an executor, not the scheduler.
+const workflow = await readFile(new URL("../.github/workflows/publish.yml", import.meta.url), "utf8");
+if (/^\s{2}schedule:/m.test(workflow)) {
+  fail("external scheduler architecture", "GitHub Actions schedule was found; cron-job.org must be the scheduler.");
+} else if (!/workflow_dispatch:/m.test(workflow) || !/mode/.test(workflow)) {
+  fail("external scheduler architecture", "Workflow dispatch with a mode input is missing.");
+} else {
+  pass("external scheduler architecture", "Workflow dispatch is enabled; no internal schedule detected.");
+}
+
+// 3. Verify Telegram bot identity and channel admin permissions.
+const me = await telegram("getMe");
+const chat = await telegram("getChat", { chat_id: channel });
+if ((chat.username || "").toLowerCase() !== expectedUsername) {
+  fail("channel identity", `Expected @${expectedUsername}; Telegram returned a different channel.`);
+} else {
+  pass("channel identity", `Connected to @${chat.username}.`);
+}
+const member = await telegram("getChatMember", { chat_id: channel, user_id: me.id });
+if (!["administrator", "creator"].includes(member.status)) {
+  fail("bot permissions", `Bot status is ${member.status}; administrator access is required.`);
+} else if (member.status === "administrator" && member.can_post_messages === false) {
+  fail("bot permissions", "Bot is an administrator but cannot post messages.");
+} else {
+  pass("bot permissions", "Bot has channel administrator status.");
+}
+const memberCount = await telegram("getChatMemberCount", { chat_id: channel });
+pass("channel availability", `Telegram API reachable; subscriber count: ${memberCount}.`);
+
+// 4. Inspect public channel archive for the latest published post.
+const page = await fetch(`https://t.me/s/${expectedUsername}`, {
+  headers: { "user-agent": "NOVEN-Monitor/1.0" }
+});
+if (!page.ok) {
+  fail("public channel archive", `Public archive returned HTTP ${page.status}.`);
+} else {
+  const html = await page.text();
+  const dates = [...html.matchAll(/class="tgme_widget_message_date"[^>]*>\s*<time[^>]*datetime="([^"]+)"/g)]
+    .map(m => new Date(m[1]))
+    .filter(d => !Number.isNaN(d.getTime()));
+  if (dates.length === 0) {
+    fail("latest publication", "No public post timestamps could be read.");
+  } else {
+    const latest = new Date(Math.max(...dates.map(d => d.getTime())));
+    const ageHours = (Date.now() - latest.getTime()) / 3600000;
+    if (ageHours > 36) {
+      fail("latest publication", `Latest visible post is ${ageHours.toFixed(1)} hours old (threshold: 36h).`);
+    } else {
+      pass("latest publication", `Latest visible post is ${ageHours.toFixed(1)} hours old.`);
+    }
+  }
+}
+
+const failed = checks.filter(c => !c.ok);
+console.log(`NOVEN_MONITOR_RESULT=${failed.length === 0 ? "HEALTHY" : "ISSUES"}`);
+console.log(`Checks: ${checks.length}; passed: ${checks.length - failed.length}; failed: ${failed.length}.`);
+if (failed.length) {
+  throw new Error(`NOVEN monitor found ${failed.length} issue(s): ${failed.map(x => x.name).join(", ")}.`);
+}
