@@ -38,6 +38,11 @@ async function telegram(method, payload = {}) {
 }
 
 const checks = [];
+const warnings = [];
+const warn = (name, detail) => {
+  warnings.push({ name, detail });
+  console.warn(`WARN: ${name} — ${detail}`);
+};
 const pass = (name, detail) => {
   checks.push({ name, ok: true, detail });
   console.log(`PASS: ${name} — ${detail}`);
@@ -93,7 +98,11 @@ async function verifyCronSchedule() {
 try {
   await verifyCronSchedule();
 } catch (error) {
-  fail("cron-job.org scheduler", error.message);
+  if (/HTTP 429/.test(error.message)) {
+    warn("cron-job.org scheduler", "The scheduler API rate-limited this inspection (HTTP 429). Existing jobs were not changed; configuration could not be re-verified in this run.");
+  } else {
+    fail("cron-job.org scheduler", error.message);
+  }
 }
 
 async function verifyWebsite() {
@@ -201,7 +210,7 @@ if (!page.ok) {
 
 const failed = checks.filter(c => !c.ok);
 console.log(`NOVEN_MONITOR_RESULT=${failed.length === 0 ? "HEALTHY" : "ISSUES"}`);
-console.log(`Checks: ${checks.length}; passed: ${checks.length - failed.length}; failed: ${failed.length}.`);
+console.log(`Checks: ${checks.length}; passed: ${checks.length - failed.length}; failed: ${failed.length}; warnings: ${warnings.length}.`);
 if (failed.length) {
   throw new Error(`NOVEN monitor found ${failed.length} issue(s): ${failed.map(x => x.name).join(", ")}.`);
 }
