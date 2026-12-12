@@ -64,7 +64,7 @@ The monitor checks:
 - timestamp of the latest publicly visible channel post (36-hour freshness threshold);
 - cron-job.org Publisher and Monitor jobs: existence, enabled state, workflow dispatch modes, HTTP method, authorization-header presence, timezone and exact schedule.
 
-The monitor currently reports problems by failing the workflow and writing diagnostics to its run log. It does not yet send private alerts or autonomously rewrite editorial content. Automated repair is limited to safe, deterministic fixes; editorial decisions and changes that could publish inaccurate content require review.
+The monitor also runs a non-blocking RSS/Atom feed audit from `sources/feed-candidates.json`. It checks HTTPS endpoints, XML feed structure, parseable entries, publication dates, and article links. Feed outages are reported as warnings and never publish content or stop Telegram health checks. The registry is a candidate list, not an editorial queue; every item still requires primary-source verification before publication.\n\nThe monitor currently reports critical integration problems by failing the workflow and writing diagnostics to its run log. It does not yet send private alerts or autonomously rewrite editorial content. Automated repair is limited to safe, deterministic fixes; editorial decisions and changes that could publish inaccurate content require review.
 
 ## Editorial principles
 
