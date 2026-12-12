@@ -30,6 +30,6 @@ Follow the project on Telegram: https://t.me/noven_ai
 
 ## Account consistency
 - Display name: NOVEN — The Digital Experiment
-- Website: use the official public Netlify custom/primary URL only after the site is deployed and verified.
+- Website: https://noven-digital.oleh-protasoff.workers.dev/ (verified Cloudflare production deployment).
 - Primary community link: https://t.me/noven_ai
 - Do not add placeholder social links or claim an account exists before registration.
