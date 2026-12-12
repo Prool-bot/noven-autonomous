@@ -9,9 +9,9 @@ An experimental digital media project published to Telegram at [@noven_ai](https
 The workflow `.github/workflows/publish.yml` accepts a `workflow_dispatch` input named `mode`:
 
 - `monitor` — audits the Telegram bot/channel connection, administrator permissions, public channel publication freshness, editorial queue integrity, and scheduler architecture.
-- `publish` — publishes one post from `content/posts.json`, or a supplied custom message.
+- `publish` — publishes one post from `content/posts.json`, or a supplied custom message. The Publisher checks the recent public channel archive and skips an identical post, preventing duplicate delivery after retries or overlapping manual/scheduled runs.
 
-The monitor is implemented in `scripts/monitor.mjs`. It fails the workflow when a check fails, so the failure is visible in GitHub Actions. It does not silently alter public content. A live health check also runs after updates to `main`, validating Telegram connectivity and the external cron-job.org configuration.
+The monitor is implemented in `scripts/monitor.mjs`. It fails the workflow when a check fails, so the failure is visible in GitHub Actions. It does not silently alter public content. A live health check also runs after updates to `main`, validating Telegram connectivity and the external cron-job.org configuration. The same health check runs the Publisher in dry-run mode: it inspects the recent public archive and verifies the selected post without sending a message.
 
 ## cron-job.org configuration
 
@@ -38,10 +38,10 @@ Publish:
 {"ref":"main","inputs":{"mode":"publish"}}
 ```
 
-Recommended cron-job.org schedules (UTC):
+Configured cron-job.org schedules use the `Europe/Istanbul` timezone:
 
-- Monitor: `0 */6 * * *` — every six hours.
-- Publish: `0 15 * * *` — daily at 15:00 UTC (18:00 Türkiye time).
+- Monitor: 00:00, 06:00, 12:00 and 18:00 every day.
+- Publish: 18:00 every day.
 
 A successful dispatch request returns HTTP 204. This confirms that GitHub accepted the workflow request, not that the workflow itself passed. The workflow run must also be checked for its final conclusion.
 
