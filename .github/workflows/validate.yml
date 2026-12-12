@@ -1,0 +1,46 @@
+name: NOVEN Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate JavaScript syntax
+        run: |
+          node --check scripts/publish.mjs
+          node --check scripts/monitor.mjs
+          node --check scripts/cron-audit.mjs
+          node --check scripts/cron-provision.mjs
+      - name: Validate editorial queue
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from 'node:fs/promises';
+          const queue = JSON.parse(await readFile('content/posts.json', 'utf8'));
+          if (!Array.isArray(queue.posts) || queue.posts.length < 3) throw new Error('Editorial queue must contain at least three posts.');
+          if (queue.timezone !== 'Europe/Istanbul') throw new Error('Editorial timezone must be Europe/Istanbul.');
+          const normalized = queue.posts.map(post => String(post).trim().toLowerCase());
+          if (normalized.some(post => post.length < 100 || post.length > 4096)) throw new Error('Every post must contain 100–4096 characters.');
+          if (new Set(normalized).size !== normalized.length) throw new Error('Duplicate editorial posts detected.');
+          console.log('EDITORIAL_QUEUE_VALID=' + queue.posts.length);
+          NODE
+      - name: Validate automation architecture
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from 'node:fs/promises';
+          const workflow = await readFile('.github/workflows/publish.yml', 'utf8');
+          if (!workflow.includes('workflow_dispatch:')) throw new Error('workflow_dispatch is missing.');
+          if (/^\\s{2}schedule:/m.test(workflow)) throw new Error('GitHub Actions schedule must remain disabled; cron-job.org is the scheduler.');
+          if (!workflow.includes("inputs.mode == 'publish'") || !workflow.includes("inputs.mode == 'monitor'")) throw new Error('Publish/monitor routing is incomplete.');
+          console.log('AUTOMATION_ARCHITECTURE_VALID=true');
+          NODE
