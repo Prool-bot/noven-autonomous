@@ -21,7 +21,8 @@ jobs:
           node --check scripts/publish.mjs
           node --check scripts/monitor.mjs
           node --check scripts/cron-audit.mjs
-          node --check scripts/cron-provision.mjs\n          node --check scripts/audit-feeds.mjs
+          node --check scripts/cron-provision.mjs
+          node --check scripts/audit-feeds.mjs
       - name: Validate editorial queue
         run: |
           node --input-type=module <<'NODE'
