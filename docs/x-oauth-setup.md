@@ -54,7 +54,7 @@ Do not enable email access or Direct Messages; they are not required.
 3. Complete X authorization in the X-hosted consent screen.
 4. The callback exchanges the short-lived authorization code immediately, validates state and PKCE, and encrypts the access/refresh token response before storing it in KV.
 
-A successful callback confirms encrypted token storage. It does not yet verify the X account identity through an API read, and it does not publish a post. Those steps require a separate check of current X API billing/pricing and explicit approval before any billable API use or public post.
+A successful callback confirms encrypted token storage only. It deliberately does not call the X user-profile API, so the connection flow does not incur a billable user read. The authorized account identity is not independently verified at this stage. No post is published. Any later API read or post creation must be evaluated against the current pay-per-use price list and the available credit balance first.
 
 ## Security notes
 
@@ -62,4 +62,5 @@ A successful callback confirms encrypted token storage. It does not yet verify t
 - The PKCE verifier is stored only in KV for the short authorization window.
 - Access and refresh tokens are encrypted with AES-256-GCM before KV storage.
 - OAuth secrets and token values are never written to the Git repository or returned to the browser.
+- The authorization callback performs only the OAuth token exchange and KV storage; it does not make billable X API resource reads.
 - The callback URI must remain an exact match in the X Developer Console.
