@@ -12,7 +12,7 @@
 ## Channel sequence
 
 ### Phase 1 — foundation
-- Publish the NOVEN website on Netlify and verify its canonical URL, metadata, sitemap, robots directives, mobile usability, and Telegram links.
+- Publish the NOVEN static site through the connected Cloudflare Worker and verify its canonical URL, metadata, sitemap, robots directives, mobile usability, RSS feed, and Telegram links.
 - Create official X and LinkedIn profiles only after an account owner completes sign-in and any platform verification.
 - Use one consistent brand name, description, avatar, and destination URL.
 - Do not create fake accounts, buy followers, automate unsolicited DMs, mass-follow, or post repetitive links.
@@ -59,3 +59,14 @@ Do not treat impressions, likes, or raw follower count as proof of audience trus
 - Do not publish on behalf of an account until the account owner has connected or authorized it.
 - Never expose credentials in source files, issues, posts, or logs.
 - Do not invent readership, test results, partnerships, credentials, or testimonials.
+
+
+## Current website
+
+Production URL: https://noven-digital.oleh-protasoff.workers.dev/
+
+The site is hosted as static assets on Cloudflare Workers. Canonical URL, Open Graph metadata, sitemap, RSS and robots directives use this hostname. The prior Netlify deployment is retained as a fallback and must not be removed without a separate decision.
+
+## Search engine submission
+
+The site exposes `/robots.txt` and `/sitemap.xml`. Search Console and Bing Webmaster Tools ownership verification/submission require an authenticated account action by the project owner; do not invent verification tokens or claim submission until it is completed.
