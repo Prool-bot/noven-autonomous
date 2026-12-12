@@ -72,7 +72,7 @@ if (messageMatches.length > 0 && dateMatches.length === 0) {
 }
 const cutoff = Date.now() - 36 * 60 * 60 * 1000;
 const recentMessages = messageMatches.map(match => {
-  const timestamp = [...dateMatches].reverse().find(item => item.index < match.index)?.date;
+  const timestamp = dateMatches.find(item => item.index > match.index)?.date;
   return { text: normalizeText(match[1]), timestamp };
 }).filter(item => item.timestamp && item.timestamp.getTime() >= cutoff && item.timestamp.getTime() <= Date.now() + 5 * 60 * 1000);
 const normalizedMessage = normalizeText(message);
