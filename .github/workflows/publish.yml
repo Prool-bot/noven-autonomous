@@ -20,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: noven-control
+  group: noven-control-${{ inputs.mode }}
   cancel-in-progress: false
 
 jobs:
