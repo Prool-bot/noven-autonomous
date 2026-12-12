@@ -11,7 +11,7 @@ The workflow `.github/workflows/publish.yml` accepts a `workflow_dispatch` input
 - `monitor` — audits the Telegram bot/channel connection, administrator permissions, public channel publication freshness, editorial queue integrity, and scheduler architecture.
 - `publish` — publishes one post from `content/posts.json`, or a supplied custom message.
 
-The monitor is implemented in `scripts/monitor.mjs`. It fails the workflow when a check fails, so the failure is visible in GitHub Actions. It does not silently alter public content.
+The monitor is implemented in `scripts/monitor.mjs`. It fails the workflow when a check fails, so the failure is visible in GitHub Actions. It does not silently alter public content. A live health check also runs after updates to `main`, validating Telegram connectivity and the external cron-job.org configuration.
 
 ## cron-job.org configuration
 
