@@ -29,6 +29,55 @@ const fail = (name, detail) => {
   console.error(`FAIL: ${name} — ${detail}`);
 };
 
+async function verifyCronSchedule() {
+  const apiKey = process.env.CRON_JOB_ORG_API_KEY;
+  if (!apiKey) {
+    fail("cron-job.org scheduler", "CRON_JOB_ORG_API_KEY is not configured.");
+    return;
+  }
+  const base = "https://api.cron-job.org";
+  const headers = { Authorization: `Bearer ${apiKey}`, Accept: "application/json" };
+  async function cronApi(path) {
+    const response = await fetch(`${base}${path}`, { headers });
+    if (!response.ok) throw new Error(`cron-job.org API returned HTTP ${response.status}.`);
+    return response.json();
+  }
+  const expectedUrl = "https://api.github.com/repos/Prool-bot/noven-autonomous/actions/workflows/publish.yml/dispatches";
+  const expected = [
+    { title: "NOVEN — Publisher", mode: "publish", hours: [18] },
+    { title: "NOVEN — Monitor", mode: "monitor", hours: [0, 6, 12, 18] }
+  ];
+  const listing = await cronApi("/jobs");
+  if (listing.someFailed) throw new Error("cron-job.org returned an incomplete job list.");
+  for (const item of expected) {
+    const matches = (listing.jobs || []).filter(job => job.title === item.title);
+    if (matches.length !== 1) throw new Error(`Expected exactly one "${item.title}" job; found ${matches.length}.`);
+    const result = await cronApi(`/jobs/${matches[0].jobId}`);
+    const job = result.jobDetails || {};
+    const extended = job.extendedData || {};
+    let mode = "";
+    try { mode = JSON.parse(extended.body || "").inputs?.mode || ""; } catch {}
+    const schedule = job.schedule || {};
+    const sameHours = JSON.stringify([...(schedule.hours || [])].sort((a,b) => a-b)) === JSON.stringify([...item.hours].sort((a,b) => a-b));
+    const authPresent = Object.keys(extended.headers || {}).some(key => key.toLowerCase() === "authorization");
+    if (!job.enabled || job.url !== expectedUrl || job.requestMethod !== 1 || mode !== item.mode ||
+        schedule.timezone !== "Europe/Istanbul" || !sameHours ||
+        JSON.stringify(schedule.minutes || []) !== "[0]" ||
+        JSON.stringify(schedule.mdays || []) !== "[-1]" ||
+        JSON.stringify(schedule.months || []) !== "[-1]" ||
+        JSON.stringify(schedule.wdays || []) !== "[-1]" || !authPresent) {
+      throw new Error(`"${item.title}" is disabled or its dispatch/schedule configuration has drifted.`);
+    }
+  }
+  pass("cron-job.org scheduler", "Publisher and Monitor jobs are enabled with the expected workflow modes and Istanbul schedules.");
+}
+
+try {
+  await verifyCronSchedule();
+} catch (error) {
+  fail("cron-job.org scheduler", error.message);
+}
+
 // 1. Editorial queue integrity.
 const raw = await readFile(new URL("../content/posts.json", import.meta.url), "utf8");
 const queue = JSON.parse(raw);
