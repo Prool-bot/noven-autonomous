@@ -10,7 +10,7 @@
     {
       "id": "X-003",
       "dueAt": "2026-12-16T15:30:00.000Z",
-      "text": "A reliable automation needs more than a successful run.\n\nDefine its owner, expected result, failure conditions and recovery path. Log important actions. Make retries safe. Prevent duplicate side effects.\n\nThe goal is not to hide failure. It is to make failure visible and recoverable."
+      "text": "A reliable automation needs more than a successful run.\n\nDefine its owner, expected result, failure conditions and recovery path. Log key actions. Make retries safe and prevent duplicate side effects.\n\nDon't hide failure. Make it visible and recoverable."
     },
     {
       "id": "X-004",
