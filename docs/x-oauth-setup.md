@@ -64,3 +64,8 @@ A successful callback confirms encrypted token storage only. It deliberately doe
 - OAuth secrets and token values are never written to the Git repository or returned to the browser.
 - The authorization callback performs only the OAuth token exchange and KV storage; it does not make billable X API resource reads.
 - The callback URI must remain an exact match in the X Developer Console.
+
+
+### Refresh-token lifecycle
+
+When X returns a replacement refresh token, NOVEN stores it. If a refresh response omits a replacement refresh token but includes a new access token, NOVEN retains the previously stored refresh token rather than discarding it. If no new access token is returned, refresh fails safely and the existing encrypted record remains unchanged.
