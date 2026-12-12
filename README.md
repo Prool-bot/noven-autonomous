@@ -67,3 +67,11 @@ The monitor currently reports problems by failing the workflow and writing diagn
 ## Editorial principles
 
 Accuracy over volume; transparency about experiments and limitations; no fake engagement, spam, fabricated metrics or unsupported claims. The current editorial queue is curated evergreen content, not AI-generated news.
+
+## cron-job.org API audit
+
+A read-only account audit is available through **Actions → NOVEN cron-job.org audit → Run workflow**. It requires the repository Actions secret `CRON_JOB_ORG_API_KEY`. The key is used only to call the cron-job.org REST API and is never printed.
+
+The audit lists NOVEN-related jobs, checks whether the expected `publish` and `monitor` dispatch modes are configured, and redacts Authorization header values. It does not create, update, enable, disable, or delete cron jobs. Review its run log before enabling any automated account-management workflow.
+
+Official API documentation: https://docs.cron-job.org/rest-api.html
