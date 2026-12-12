@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "timezone": "UTC",
+  "selection": "One evergreen editorial post per UTC calendar day, rotating through this queue.",
+  "posts": [
+    "NOVEN — THE DIGITAL EXPERIMENT\n\nA small independent project exploring how digital tools, artificial intelligence and thoughtful experimentation can create useful things on the internet.\n\nNo hype. No magic promises. Just experiments, observations and practical discoveries.\n\nFollow the experiment: @noven_ai",
+    "THE INTERNET REWARDS CURIOSITY.\n\nThe most useful digital projects often begin with a simple question: what happens if we try?\n\nAt NOVEN, we explore tools, workflows and ideas, then share what we learn. The goal is not to chase every trend — it is to separate practical value from noise.\n\nWhat are you curious about today?",
+    "AI IS A TOOL. JUDGMENT IS STILL HUMAN.\n\nAutomation can help with research, drafting and repetitive work. It can also reproduce mistakes at scale.\n\nOur principle at NOVEN: verify important claims, be transparent about limitations, and keep a human standard for quality.\n\nUseful technology should make people more capable — not less thoughtful.",
+    "A BETTER WORKFLOW BEATS ANOTHER PRODUCTIVITY HACK.\n\nBefore adding a new app, identify the repeated task, the actual bottleneck and the result you need.\n\nThen automate the smallest reliable step. Measure whether it saves time. Keep it only if it works.\n\nWe will share practical digital experiments here as they develop.",
+    "BUILD IN PUBLIC, WITH HONESTY.\n\nA public experiment should show both progress and limitations.\n\nThat means no fabricated milestones, no inflated numbers and no pretending that a prototype is a finished product.\n\nNOVEN is a work in progress. The process is part of the story.",
+    "SIGNAL OVER NOISE.\n\nA useful technology update should answer at least one question:\n\n• What changed?\n• Who might benefit?\n• What does it cost or require?\n• What are the limitations?\n\nIf it answers none of them, it may just be noise. We aim to share the signal.",
+    "THE NEXT EXPERIMENT STARTS WITH A PROBLEM.\n\nWe are interested in practical questions: how can small teams work smarter, how can digital services become more accessible, and how can automation reduce repetitive effort without hiding accountability?\n\nHave a problem worth testing? Follow NOVEN and send us your idea."
+  ]
+}
