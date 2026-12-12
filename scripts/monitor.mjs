@@ -6,8 +6,26 @@ const expectedUsername = channel.replace(/^@/, "").toLowerCase();
 
 if (!token || !channel) throw new Error("Missing Telegram configuration.");
 
+async function fetchWithRetry(url, options = {}, label = "request") {
+  let lastError;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const response = await fetch(url, { ...options, signal: AbortSignal.timeout(12000) });
+      if ((response.status === 429 || response.status >= 500) && attempt < 3) {
+        await new Promise(resolve => setTimeout(resolve, 700 * attempt));
+        continue;
+      }
+      return response;
+    } catch (error) {
+      lastError = error;
+      if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 700 * attempt));
+    }
+  }
+  throw new Error(`${label} unavailable after three attempts: ${lastError?.message || "network error"}`);
+}
+
 async function telegram(method, payload = {}) {
-  const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+  const response = await fetchWithRetry(`https://api.telegram.org/bot${token}/${method}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(payload)
@@ -38,7 +56,7 @@ async function verifyCronSchedule() {
   const base = "https://api.cron-job.org";
   const headers = { Authorization: `Bearer ${apiKey}`, Accept: "application/json" };
   async function cronApi(path) {
-    const response = await fetch(`${base}${path}`, { headers });
+    const response = await fetchWithRetry(`${base}${path}`, { headers }, "cron-job.org API");
     if (!response.ok) throw new Error(`cron-job.org API returned HTTP ${response.status}.`);
     return response.json();
   }
@@ -125,9 +143,9 @@ const memberCount = await telegram("getChatMemberCount", { chat_id: channel });
 pass("channel availability", `Telegram API reachable; subscriber count: ${memberCount}.`);
 
 // 4. Inspect public channel archive for the latest published post.
-const page = await fetch(`https://t.me/s/${expectedUsername}`, {
+const page = await fetchWithRetry(`https://t.me/s/${expectedUsername}`, {
   headers: { "user-agent": "NOVEN-Monitor/1.0" }
-});
+}, "Telegram public archive");
 if (!page.ok) {
   fail("public channel archive", `Public archive returned HTTP ${page.status}.`);
 } else {
