@@ -1,0 +1,31 @@
+{
+  "timezone": "Europe/Istanbul",
+  "channel_handle": "noven_digital",
+  "posts": [
+    {
+      "id": "X-002",
+      "dueAt": "2026-12-14T15:30:00.000Z",
+      "text": "AI is not a workflow.\n\nStart with the task:\n— What needs to change?\n— Who makes the decision?\n— What information is required?\n— What should happen next?\n\nOnly then decide whether AI or automation belongs in the process."
+    },
+    {
+      "id": "X-003",
+      "dueAt": "2026-12-16T15:30:00.000Z",
+      "text": "A reliable automation needs more than a successful run.\n\nDefine its owner, expected result, failure conditions and recovery path. Log important actions. Make retries safe. Prevent duplicate side effects.\n\nThe goal is not to hide failure. It is to make failure visible and recoverable."
+    },
+    {
+      "id": "X-004",
+      "dueAt": "2026-12-18T15:30:00.000Z",
+      "text": "A workflow that works only with perfect input is not ready for real use.\n\nTest missing fields, duplicate records, inconsistent dates and unexpected formats. Decide when to normalize, reject or ask a person to review.\n\nReliability lives at the edges."
+    },
+    {
+      "id": "X-005",
+      "dueAt": "2026-12-21T15:30:00.000Z",
+      "text": "Automation metrics should include the work people still have to do.\n\nTrack corrections, exceptions, failed runs and time spent reviewing output — not only the number of tasks processed.\n\nA system that moves 100 items but needs 40 fixes may not be saving much."
+    },
+    {
+      "id": "X-006",
+      "dueAt": "2026-12-23T15:30:00.000Z",
+      "text": "A progress update should separate three things:\n1. what exists;\n2. what has been tested;\n3. what is still planned.\n\nShow evidence where possible. State limitations. Correct mistakes openly.\n\nTrust grows when claims can be checked."
+    }
+  ]
+}
