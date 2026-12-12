@@ -1,0 +1,24 @@
+name: NOVEN Publisher — manual test
+
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: "Text to publish to the NOVEN Telegram channel"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Send Telegram message
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          MESSAGE_TEXT: ${{ inputs.message }}
+        run: node scripts/publish.mjs
