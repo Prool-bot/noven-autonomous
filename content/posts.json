@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "timezone": "UTC",
-  "selection": "One evergreen editorial post per UTC calendar day, rotating through this queue.",
+  "timezone": "Europe/Istanbul",
+  "selection": "One editorial post per Europe/Istanbul calendar day, rotating through this queue. Duplicate recent publications are skipped.",
   "posts": [
     "NOVEN — THE DIGITAL EXPERIMENT\n\nA small independent project exploring how digital tools, artificial intelligence and thoughtful experimentation can create useful things on the internet.\n\nNo hype. No magic promises. Just experiments, observations and practical discoveries.\n\nFollow the experiment: @noven_ai",
     "THE INTERNET REWARDS CURIOSITY.\n\nThe most useful digital projects often begin with a simple question: what happens if we try?\n\nAt NOVEN, we explore tools, workflows and ideas, then share what we learn. The goal is not to chase every trend — it is to separate practical value from noise.\n\nWhat are you curious about today?",
