@@ -68,6 +68,17 @@ The monitor currently reports problems by failing the workflow and writing diagn
 
 Accuracy over volume; transparency about experiments and limitations; no fake engagement, spam, fabricated metrics or unsupported claims. The current editorial queue is curated evergreen content, not AI-generated news.
 
+## Provisioning cron-job.org jobs
+
+The manual workflow **Actions → NOVEN cron-job.org provisioning → Run workflow** creates or updates two enabled jobs through the cron-job.org REST API. It locates the existing account job titled `NGO Grants Bot` and reuses only its GitHub request headers in memory; the Authorization value is never printed or written to the repository. The cron-job.org API key is supplied through the `CRON_JOB_ORG_API_KEY` Actions secret.
+
+The workflow is idempotent and targets only these two jobs:
+
+- `NOVEN — Publisher`: daily at 18:00, `Europe/Istanbul`, dispatch input `mode=publish`.
+- `NOVEN — Monitor`: at 00:00, 06:00, 12:00 and 18:00, `Europe/Istanbul`, dispatch input `mode=monitor`.
+
+It verifies both configurations after creation/update. It does not modify any NGO Grants job or other unrelated cron job. The GitHub token copied from the existing job must have Actions write permission on this repository; if it does not, the next scheduled executions will fail and cron-job.org will report the HTTP error.
+
 ## cron-job.org API audit
 
 A read-only account audit is available through **Actions → NOVEN cron-job.org audit → Run workflow**. It requires the repository Actions secret `CRON_JOB_ORG_API_KEY`. The key is used only to call the cron-job.org REST API and is never printed.
