@@ -85,6 +85,7 @@ const common = {
 const desired = [
   {
     title: "NOVEN — Publisher",
+    mode: "publish",
     body: JSON.stringify({ ref: "main", inputs: { mode: "publish" } }),
     schedule: {
       timezone: "Europe/Istanbul",
@@ -98,6 +99,7 @@ const desired = [
   },
   {
     title: "NOVEN — Monitor",
+    mode: "monitor",
     body: JSON.stringify({ ref: "main", inputs: { mode: "monitor" } }),
     schedule: {
       timezone: "Europe/Istanbul",
@@ -112,16 +114,22 @@ const desired = [
 ];
 
 for (const item of desired) {
-  const matches = jobs.filter(job => job.title === item.title);
-  const conflicting = jobs.filter(job =>
-    (job.url || "") === GITHUB_WORKFLOW_URL &&
-    job.title !== item.title
+  const candidates = jobs.filter(job =>
+    job.title === item.title || (job.url || "") === GITHUB_WORKFLOW_URL
   );
-  if (conflicting.length > 0 && matches.length === 0) {
-    throw new Error(`A NOVEN dispatch job already uses the target workflow URL under a different title. Review it manually before creating "${item.title}".`);
+  const matches = [];
+  for (const candidate of candidates) {
+    const candidateDetails = (await cronApi(`/jobs/${candidate.jobId}`)).jobDetails;
+    let candidateMode = "";
+    try {
+      candidateMode = JSON.parse(candidateDetails?.extendedData?.body || "").inputs?.mode || "";
+    } catch {}
+    if (candidate.title === item.title || candidateMode === item.mode) {
+      matches.push(candidate);
+    }
   }
   if (matches.length > 1) {
-    throw new Error(`Multiple possible existing jobs match "${item.title}". No further changes made.`);
+    throw new Error(`Multiple possible existing jobs match "${item.title}". No changes made.`);
   }
 
   const job = {
