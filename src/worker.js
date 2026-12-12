@@ -11,7 +11,7 @@ function response(body, status = 200, headers = {}) {
     "Cache-Control": "no-store, max-age=0",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
-    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' https://noven-digital.oleh-protasoff.workers.dev; base-uri 'none'; frame-ancestors 'none'",
     ...headers
   }});
 }
