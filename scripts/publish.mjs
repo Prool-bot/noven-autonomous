@@ -8,20 +8,68 @@ if (!token || !channel) {
   throw new Error("Missing required Telegram configuration.");
 }
 
+function normalizeText(value) {
+  return value
+    .replace(/<br\\s*\\/?\\s*>/gi, "\\n")
+    .replace(/<\\/div>/gi, "\\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/&#(\\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/\\s+/g, " ")
+    .trim()
+    .toLocaleLowerCase("en");
+}
+
 if (!message) {
   const raw = await readFile(new URL("../content/posts.json", import.meta.url), "utf8");
   const queue = JSON.parse(raw);
   if (!Array.isArray(queue.posts) || queue.posts.length === 0) {
     throw new Error("The editorial queue is empty.");
   }
-  const dayNumber = Math.floor(Date.now() / 86400000);
-  const post = queue.posts[dayNumber % queue.posts.length];
-  message = post;
-  console.log(`Selected scheduled editorial post ${(dayNumber % queue.posts.length) + 1}/${queue.posts.length}.`);
+
+  // Select by the configured editorial timezone, not the runner's UTC date.
+  const dateParts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: queue.timezone || "Europe/Istanbul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(new Date());
+  const part = Object.fromEntries(dateParts.map(item => [item.type, item.value]));
+  const dayNumber = Math.floor(Date.UTC(Number(part.year), Number(part.month) - 1, Number(part.day)) / 86400000);
+  const index = ((dayNumber % queue.posts.length) + queue.posts.length) % queue.posts.length;
+  message = String(queue.posts[index]).trim();
+  console.log(`Selected scheduled editorial post ${index + 1}/${queue.posts.length} for ${part.year}-${part.month}-${part.day} (${queue.timezone || "Europe/Istanbul"}).`);
 }
 
-if (message.length > 4096) {
-  throw new Error("Message exceeds Telegram's 4096-character limit.");
+if (!message || message.length > 4096) {
+  throw new Error("Message is empty or exceeds Telegram's 4096-character limit.");
+}
+
+// Avoid duplicate publication when a manual test, retry or delayed cron request
+// overlaps with a message already visible in the public channel archive.
+const username = channel.replace(/^@/, "");
+const archiveResponse = await fetch(`https://t.me/s/${encodeURIComponent(username)}`, {
+  headers: { "user-agent": "NOVEN-Publisher/1.1" }
+});
+if (!archiveResponse.ok) {
+  throw new Error(`Could not verify recent channel history (HTTP ${archiveResponse.status}); refusing to risk a duplicate post.`);
+}
+const archiveHtml = await archiveResponse.text();
+const messageBlocks = [...archiveHtml.matchAll(/<div class="tgme_widget_message_text[^"]*"[^>]*>([\\s\\S]*?)<\\/div>/gi)]
+  .map(match => normalizeText(match[1]));
+const normalizedMessage = normalizeText(message);
+if (normalizedMessage && messageBlocks.some(block => block === normalizedMessage)) {
+  console.log("SKIPPED: identical message is already present in the recent public channel archive.");
+  process.exit(0);
+}
+if (messageBlocks.length === 0 && /tgme_widget_message_wrap/.test(archiveHtml)) {
+  throw new Error("Channel archive contains posts but their text could not be inspected; refusing to risk a duplicate post.");
 }
 
 const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
