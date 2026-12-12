@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "status": "candidate_registry_not_yet_runtime_verified",
+  "policy": {
+    "primary_sources_preferred": true,
+    "secondary_sources_allowed_for_context_only": true,
+    "verify_item_date": true,
+    "verify_original_publication_page": true,
+    "never_publish_from_feed_title_alone": true,
+    "feed_failures_must_not_trigger_unverified_fallback_publication": true
+  },
+  "feeds": [
+    {
+      "id": "openai-news",
+      "name": "OpenAI News",
+      "url": "https://openai.com/news/rss.xml",
+      "topics": ["AI", "research", "product", "safety"],
+      "priority": 1,
+      "source_type": "official",
+      "runtime_status": "pending"
+    },
+    {
+      "id": "google-deepmind",
+      "name": "Google DeepMind Blog",
+      "url": "https://deepmind.google/blog/rss.xml",
+      "topics": ["AI research", "models", "science"],
+      "priority": 1,
+      "source_type": "official",
+      "runtime_status": "pending"
+    },
+    {
+      "id": "google-ai",
+      "name": "Google The Keyword — AI",
+      "url": "https://blog.google/technology/ai/rss/",
+      "topics": ["AI", "products", "industry"],
+      "priority": 2,
+      "source_type": "official",
+      "runtime_status": "pending"
+    },
+    {
+      "id": "huggingface-blog",
+      "name": "Hugging Face Blog",
+      "url": "https://huggingface.co/blog/feed.xml",
+      "topics": ["open models", "AI tooling", "engineering"],
+      "priority": 2,
+      "source_type": "official",
+      "runtime_status": "pending"
+    },
+    {
+      "id": "arxiv-cs-ai",
+      "name": "arXiv cs.AI",
+      "url": "https://rss.arxiv.org/rss/cs.AI",
+      "topics": ["AI research", "papers"],
+      "priority": 2,
+      "source_type": "research_repository",
+      "runtime_status": "pending",
+      "editorial_note": "A paper is not a validated result; read the abstract and paper, identify limitations, and avoid overstating preprints."
+    },
+    {
+      "id": "aws-machine-learning",
+      "name": "AWS Machine Learning Blog",
+      "url": "https://aws.amazon.com/blogs/machine-learning/feed/",
+      "topics": ["AI engineering", "cloud workflows", "tutorials"],
+      "priority": 3,
+      "source_type": "official_vendor",
+      "runtime_status": "pending",
+      "editorial_note": "Treat vendor tutorials and claims as vendor-published material; disclose commercial context where relevant."
+    }
+  ]
+}
