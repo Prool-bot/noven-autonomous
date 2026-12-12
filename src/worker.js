@@ -11,7 +11,7 @@ function response(body, status = 200, headers = {}) {
     "Cache-Control": "no-store, max-age=0",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
-    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' https://noven-digital.oleh-protasoff.workers.dev; base-uri 'none'; frame-ancestors 'none'",
+    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
     ...headers
   }});
 }
@@ -143,10 +143,14 @@ async function handleStart(request, env) {
     code_challenge: challenge,
     code_challenge_method: "S256"
   });
-  return response(null, 302, {
-    Location: `${AUTHORIZE_URL}?${params.toString()}`,
-    "Set-Cookie": `nov_state=${encodeURIComponent(state)}; Path=/oauth/x/callback; Max-Age=600; HttpOnly; Secure; SameSite=Lax`
-  });
+  const authorizationUrl = AUTHORIZE_URL + "?" + params.toString();
+  const headers = {
+    "Set-Cookie": "nov_state=" + encodeURIComponent(state) + "; Path=/oauth/x/callback; Max-Age=600; HttpOnly; Secure; SameSite=Lax"
+  };
+  if ((request.headers.get("Accept") || "").includes("application/json")) {
+    return json({ authorization_url: authorizationUrl }, 200, headers);
+  }
+  return response(null, 302, { Location: authorizationUrl, ...headers });
 }
 
 async function handleCallback(request, env) {
@@ -228,7 +232,35 @@ export default {
     if (url.pathname === "/oauth/x") {
       if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, { Allow: "GET" });
       if (!env.NOVEN_OAUTH_ADMIN_KEY) return json({ error: "OAuth setup is pending." }, 503);
-      return html(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>X connection — NOVEN</title><body style="font:16px system-ui;max-width:620px;margin:12vh auto;padding:24px;background:#101a19;color:#eef4e8"><p style="color:#b8f36a;letter-spacing:.15em">NOVEN — THE DIGITAL EXPERIMENT</p><h1>Connect X account</h1><p>Enter the private NOVEN authorization key configured by the site owner. This page does not publish posts.</p><form method="post" action="/oauth/x/start"><label>Authorization key<br><input name="admin_key" type="password" required autocomplete="current-password" style="box-sizing:border-box;width:100%;padding:12px;margin:10px 0;background:#172522;color:white;border:1px solid #52645b"></label><button style="padding:12px 18px;background:#b8f36a;border:0">Continue to X</button></form></body></html>`);
+      return html(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>X connection — NOVEN</title><body style="font:16px system-ui;max-width:620px;margin:12vh auto;padding:24px;background:#101a19;color:#eef4e8"><p style="color:#b8f36a;letter-spacing:.15em">NOVEN — THE DIGITAL EXPERIMENT</p><h1>Connect X account</h1><p>Enter the private NOVEN authorization key configured by the site owner. This page does not publish posts.</p><form id="x-connect-form" method="post" action="/oauth/x/start"><label>Authorization key<br><input name="admin_key" type="password" required autocomplete="current-password" style="box-sizing:border-box;width:100%;padding:12px;margin:10px 0;background:#172522;color:white;border:1px solid #52645b"></label><button id="x-connect-button" type="submit" style="padding:12px 18px;background:#b8f36a;border:0">Continue to X</button><p id="x-connect-status" role="status" aria-live="polite"></p></form><script src="/oauth/x/client.js" defer></script></body></html>`);
+    }
+    if (url.pathname === "/oauth/x/client.js") {
+      if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, { Allow: "GET" });
+      const script = `const form = document.getElementById("x-connect-form");
+const button = document.getElementById("x-connect-button");
+const status = document.getElementById("x-connect-status");
+form?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  button.disabled = true;
+  status.textContent = "Starting secure connection…";
+  try {
+    const result = await fetch(form.action, {
+      method: "POST",
+      body: new FormData(form),
+      headers: { Accept: "application/json" },
+      credentials: "same-origin"
+    });
+    const data = await result.json();
+    if (!result.ok || !data.authorization_url) {
+      throw new Error(data.error || "Authorization could not be started. Check the key or wait for the temporary limit to expire.");
+    }
+    window.location.assign(data.authorization_url);
+  } catch (error) {
+    status.textContent = error.message || "Connection failed. Please try again later.";
+    button.disabled = false;
+  }
+});`;
+      return response(script, 200, { "Content-Type": "text/javascript; charset=utf-8" });
     }
     if (url.pathname === "/oauth/x/start") return handleStart(request, env);
     if (url.pathname === "/oauth/x/callback") return handleCallback(request, env);
