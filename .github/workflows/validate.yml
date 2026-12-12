@@ -46,7 +46,7 @@ jobs:
           if (!Array.isArray(sources.feeds) || sources.feeds.length < 3) throw new Error('Feed candidate registry is missing.');
           const ids = sources.feeds.map(feed => feed.id);
           if (new Set(ids).size !== ids.length) throw new Error('Duplicate feed IDs detected.');
-          if (sources.feeds.some(feed => !/^https:\\/\\//.test(feed.url))) throw new Error('Every candidate feed must use HTTPS.');
+          if (sources.feeds.some(feed => !String(feed.url).startsWith("https://"))) throw new Error("Every candidate feed must use HTTPS.");
           console.log('FEED_REGISTRY_VALID=' + sources.feeds.length);
           console.log('AUTOMATION_ARCHITECTURE_VALID=true');
           NODE
