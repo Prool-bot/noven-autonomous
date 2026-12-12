@@ -1,6 +1,6 @@
 # NOVEN — Profile Copy
 
-Use this copy only when the official account is created and controlled by the project owner.
+Use this copy for the official NOVEN profiles managed by the project owner.
 
 ## Brand name
 NOVEN — The Digital Experiment
@@ -32,4 +32,5 @@ Follow the project on Telegram: https://t.me/noven_ai
 - Display name: NOVEN — The Digital Experiment
 - Website: https://noven-digital.oleh-protasoff.workers.dev/ (verified Cloudflare production deployment).
 - Primary community link: https://t.me/noven_ai
-- Do not add placeholder social links or claim an account exists before registration.
+- Official X profile: https://x.com/noven_digital
+- X handle: @noven_digital. Profile URL confirmed by the project owner.
