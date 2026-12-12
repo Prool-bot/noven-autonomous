@@ -8,6 +8,24 @@ if (!token || !channel) {
   throw new Error("Missing required Telegram configuration.");
 }
 
+async function fetchWithRetry(url, options = {}, label = "request") {
+  let lastError;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const response = await fetch(url, { ...options, signal: AbortSignal.timeout(12000) });
+      if ((response.status === 429 || response.status >= 500) && attempt < 3) {
+        await new Promise(resolve => setTimeout(resolve, 700 * attempt));
+        continue;
+      }
+      return response;
+    } catch (error) {
+      lastError = error;
+      if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 700 * attempt));
+    }
+  }
+  throw new Error(`${label} unavailable after three attempts: ${lastError?.message || "network error"}`);
+}
+
 function normalizeText(value) {
   return value
     .replace(/<br\s*\/?\s*>/gi, "\n")
@@ -54,9 +72,9 @@ if (!message || message.length > 4096) {
 // Avoid duplicate publication when a manual test, retry or delayed cron request
 // overlaps with a message already visible in the public channel archive.
 const username = channel.replace(/^@/, "");
-const archiveResponse = await fetch(`https://t.me/s/${encodeURIComponent(username)}`, {
+const archiveResponse = await fetchWithRetry(`https://t.me/s/${encodeURIComponent(username)}`, {
   headers: { "user-agent": "NOVEN-Publisher/1.1" }
-});
+}, "Telegram public archive");
 if (!archiveResponse.ok) {
   throw new Error(`Could not verify recent channel history (HTTP ${archiveResponse.status}); refusing to risk a duplicate post.`);
 }
