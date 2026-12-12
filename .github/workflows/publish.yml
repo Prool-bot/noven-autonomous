@@ -1,31 +1,50 @@
-name: NOVEN Publisher
+name: NOVEN Control
 
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: "Operation requested by the external cron-job.org scheduler"
+        required: true
+        type: choice
+        options:
+          - monitor
+          - publish
+        default: monitor
       message:
-        description: "Optional manual message; leave empty to publish the scheduled editorial post"
+        description: "Optional custom message for a publish run"
         required: false
         type: string
-  schedule:
-    - cron: "0 15 * * *" # Daily at 15:00 UTC (18:00 Türkiye time)
 
 permissions:
   contents: read
 
 concurrency:
-  group: noven-daily-publisher
+  group: noven-control
   cancel-in-progress: false
 
 jobs:
+  monitor:
+    if: inputs.mode == 'monitor'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Audit channel and project integrity
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+        run: node scripts/monitor.mjs
+
   publish:
+    if: inputs.mode == 'publish'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-
-      - name: Send Telegram message
+      - name: Publish editorial content
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
