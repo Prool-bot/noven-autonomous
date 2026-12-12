@@ -54,6 +54,12 @@ if (!channel) {
 }
 
 const queue = JSON.parse(await readFile("distribution/x-buffer-queue.json", "utf8"));
+for (const item of queue.posts) {
+  const text = String(item.text || "").trim();
+  const length = [...text].length;
+  if (!item.id || !text) throw new Error("Invalid queue item: missing id or text.");
+  if (length > 280) throw new Error("Queue validation failed for " + item.id + ": " + length + " characters (X limit: 280). No posts were scheduled.");
+}
 const postsData = await gql("query GetExistingPosts { posts(first: 100, input: { organizationId: " +
   JSON.stringify(channel.organizationId) +
   ", sort: [{ field: dueAt, direction: desc }, { field: createdAt, direction: desc }], filter: { status: [scheduled, sent], channelIds: [" +
