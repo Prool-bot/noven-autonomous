@@ -112,11 +112,14 @@ const desired = [
 ];
 
 for (const item of desired) {
-  const matches = jobs.filter(job =>
-    job.title === item.title ||
+  const matches = jobs.filter(job => job.title === item.title);
+  const conflicting = jobs.filter(job =>
     (job.url || "") === GITHUB_WORKFLOW_URL &&
-      (job.title || "").toLowerCase().startsWith("noven")
+    job.title !== item.title
   );
+  if (conflicting.length > 0 && matches.length === 0) {
+    throw new Error(`A NOVEN dispatch job already uses the target workflow URL under a different title. Review it manually before creating "${item.title}".`);
+  }
   if (matches.length > 1) {
     throw new Error(`Multiple possible existing jobs match "${item.title}". No further changes made.`);
   }
