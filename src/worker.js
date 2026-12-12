@@ -2,7 +2,6 @@ const ORIGIN = "https://noven-digital.oleh-protasoff.workers.dev";
 const REDIRECT_URI = `${ORIGIN}/oauth/x/callback`;
 const AUTHORIZE_URL = "https://x.com/i/oauth2/authorize";
 const TOKEN_URL = "https://api.x.com/2/oauth2/token";
-const ME_URL = "https://api.x.com/2/users/me";
 const TOKEN_KEY = "x:account:tokens";
 const LOGIN_WINDOW_SECONDS = 900;
 const LOGIN_MAX_FAILURES = 5;
@@ -81,16 +80,6 @@ async function adminAllowed(request, env, suppliedKey) {
   await env.OAUTH_KV.delete(key);
   return true;
 }
-async function accountForAccessToken(accessToken) {
-  const res = await fetch(ME_URL, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-    signal: AbortSignal.timeout(15000)
-  });
-  if (!res.ok) throw new Error("X account identity could not be verified.");
-  const payload = await res.json();
-  if (!payload?.data?.id || !payload?.data?.username) throw new Error("X returned an incomplete account identity.");
-  return { id: String(payload.data.id), username: String(payload.data.username) };
-}
 async function refreshRecord(record, env) {
   if (!record?.tokens?.refresh_token) throw new Error("No refresh token is stored.");
   const body = new URLSearchParams({
@@ -107,11 +96,10 @@ async function refreshRecord(record, env) {
   if (!res.ok) throw new Error("X rejected the refresh-token request.");
   const rotated = await res.json();
   if (!rotated.access_token || !rotated.refresh_token) throw new Error("X did not return a complete rotated token set.");
-  const account = await accountForAccessToken(rotated.access_token);
   const next = {
     ...record,
     tokens: rotated,
-    account,
+    account: record.account || null,
     savedAt: new Date().toISOString(),
     expiresAt: Date.now() + Number(rotated.expires_in || 7200) * 1000
   };
@@ -203,12 +191,9 @@ async function handleCallback(request, env) {
   if (!tokens.access_token || !tokens.refresh_token) {
     return safePage("Offline access was not granted", "Restart authorization and ensure offline.access is included.", 502, clear);
   }
-  let account;
-  try { account = await accountForAccessToken(tokens.access_token); }
-  catch { return safePage("Account verification failed", "The X identity could not be confirmed. No account connection was saved.", 502, clear); }
   const record = {
     tokens,
-    account,
+    account: null,
     savedAt: new Date().toISOString(),
     expiresAt: Date.now() + Number(tokens.expires_in || 7200) * 1000
   };
@@ -217,7 +202,7 @@ async function handleCallback(request, env) {
   } catch {
     return safePage("Secure token storage failed", "Authorization was not saved. Please contact the site administrator.", 500, clear);
   }
-  return safePage("X account connected", `The account @${account.username} was verified and its OAuth tokens were encrypted and stored. No test post has been published.`, 200, clear);
+  return safePage("X authorization saved", "OAuth tokens were encrypted and stored successfully. No X API read or test post was made.", 200, clear);
 }
 
 async function handleRefresh(request, env) {
@@ -229,7 +214,7 @@ async function handleRefresh(request, env) {
   if (!await adminAllowed(request, env, form.get("admin_key"))) return json({ error: "Access denied or temporary attempt limit reached." }, 403);
   try {
     const record = await loadValidRecord(env);
-    return json({ connected: true, account: record.account, expires_at: new Date(record.expiresAt).toISOString(), refreshed: record.savedAt });
+    return json({ connected: true, account: record.account || null, expires_at: new Date(record.expiresAt).toISOString(), refreshed: record.savedAt });
   } catch {
     return json({ error: "The stored X connection could not be refreshed or verified. Reauthorization may be required." }, 502);
   }
