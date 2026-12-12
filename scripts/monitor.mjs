@@ -166,6 +166,9 @@ if (!page.ok) {
   }
 }
 
+// Feed health is diagnostic: source outages must not stop safe Telegram monitoring.
+await import("./audit-feeds.mjs");
+
 const failed = checks.filter(c => !c.ok);
 console.log(`NOVEN_MONITOR_RESULT=${failed.length === 0 ? "HEALTHY" : "ISSUES"}`);
 console.log(`Checks: ${checks.length}; passed: ${checks.length - failed.length}; failed: ${failed.length}.`);
