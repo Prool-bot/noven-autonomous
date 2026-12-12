@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 const API = "https://api.buffer.com";
 const apiKey = process.env.BUFFER_API_KEY;
 const handle = "noven_digital";
+const requestedChannelId = process.env.BUFFER_X_CHANNEL_ID;
 if (!apiKey) throw new Error("Missing BUFFER_API_KEY repository secret.");
 
 async function gql(query) {
@@ -35,7 +36,9 @@ for (const org of organizations) {
   }
 }
 
-let channel = candidates.find(item => item.identity.includes(handle));
+let channel = requestedChannelId
+  ? candidates.find(item => item.id === requestedChannelId)
+  : candidates.find(item => item.identity.includes(handle));
 if (!channel && candidates.length === 1) channel = candidates[0];
 if (!channel) {
   console.log(JSON.stringify({
