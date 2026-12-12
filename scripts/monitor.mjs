@@ -96,6 +96,39 @@ try {
   fail("cron-job.org scheduler", error.message);
 }
 
+async function verifyWebsite() {
+  const base = process.env.NOVEN_SITE_URL || "https://noven-digital.oleh-protasoff.workers.dev";
+  const expectedHost = new URL(base).host;
+  const routes = [
+    { path: "/", type: "text/html", required: ["NOVEN — The Digital Experiment", 'rel="canonical"', "application/ld+json", "t.me/noven_ai"] },
+    { path: "/style.css", type: "text/css" },
+    { path: "/script.js", type: "javascript" },
+    { path: "/favicon.svg", type: "image/svg+xml" },
+    { path: "/og.svg", type: "image/svg+xml" },
+    { path: "/robots.txt", type: "text/plain", required: ["/sitemap.xml", expectedHost] },
+    { path: "/sitemap.xml", type: "xml", required: [expectedHost] },
+    { path: "/feed.xml", type: "xml", required: [expectedHost, "<rss"] }
+  ];
+  for (const route of routes) {
+    const response = await fetchWithRetry(new URL(route.path, base).toString(), {
+      headers: { "user-agent": "NOVEN-Monitor/1.0" }
+    }, `NOVEN website ${route.path}`);
+    if (!response.ok) throw new Error(`Website route ${route.path} returned HTTP ${response.status}.`);
+    const body = await response.text();
+    const contentType = response.headers.get("content-type") || "";
+    if (route.type === "text/html" && !contentType.includes("text/html")) throw new Error("Homepage content type is not HTML.");
+    if (route.type === "text/css" && !contentType.includes("text/css")) throw new Error("Stylesheet content type is not CSS.");
+    if (route.required?.some(value => !body.includes(value))) throw new Error(`Website route ${route.path} is missing required content or production-host metadata.`);
+  }
+  pass("NOVEN website", `Homepage, CSS, JavaScript, icons, robots, sitemap and RSS are reachable at ${expectedHost}.`);
+}
+
+try {
+  await verifyWebsite();
+} catch (error) {
+  fail("NOVEN website", error.message);
+}
+
 // 1. Editorial queue integrity.
 const raw = await readFile(new URL("../content/posts.json", import.meta.url), "utf8");
 const queue = JSON.parse(raw);
