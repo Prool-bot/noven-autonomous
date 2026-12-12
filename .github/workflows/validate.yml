@@ -22,6 +22,7 @@ jobs:
           node --check scripts/monitor.mjs
           node --check scripts/cron-audit.mjs
           node --check scripts/cron-provision.mjs
+          node --check scripts/audit-feeds.mjs
       - name: Validate editorial queue
         run: |
           node --input-type=module <<'NODE'
@@ -42,5 +43,11 @@ jobs:
           if (!workflow.includes('workflow_dispatch:')) throw new Error('workflow_dispatch is missing.');
           if (/^\\s{2}schedule:/m.test(workflow)) throw new Error('GitHub Actions schedule must remain disabled; cron-job.org is the scheduler.');
           if (!workflow.includes("inputs.mode == 'publish'") || !workflow.includes("inputs.mode == 'monitor'")) throw new Error('Publish/monitor routing is incomplete.');
+          const sources = JSON.parse(await readFile('sources/feed-candidates.json', 'utf8'));
+          if (!Array.isArray(sources.feeds) || sources.feeds.length < 3) throw new Error('Feed candidate registry is missing.');
+          const ids = sources.feeds.map(feed => feed.id);
+          if (new Set(ids).size !== ids.length) throw new Error('Duplicate feed IDs detected.');
+          if (sources.feeds.some(feed => !String(feed.url).startsWith("https://"))) throw new Error("Every candidate feed must use HTTPS.");
+          console.log('FEED_REGISTRY_VALID=' + sources.feeds.length);
           console.log('AUTOMATION_ARCHITECTURE_VALID=true');
           NODE
