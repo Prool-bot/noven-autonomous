@@ -321,6 +321,17 @@ form?.addEventListener("submit", async (event) => {
         redirect_uri: REDIRECT_URI
       });
     }
-    return env.ASSETS.fetch(request);
+    // Cloudflare's dashboard preview may not inject the ASSETS binding.
+    // Keep the OAuth Worker usable there instead of throwing on a missing binding.
+    if (env.ASSETS && typeof env.ASSETS.fetch === "function") {
+      return env.ASSETS.fetch(request);
+    }
+    if (url.pathname === "/") {
+      return Response.redirect(new URL("/oauth/x", url.origin).toString(), 302);
+    }
+    return new Response("Static assets binding is unavailable in this preview. Open /oauth/x to test the OAuth flow.", {
+      status: 503,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }
+    });
   }
 };
