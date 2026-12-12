@@ -1,17 +1,27 @@
 # NOVEN — X publishing queue (free workflow)
 
-Status: ready-to-copy drafts; not published.
-Publishing route: use the normal X web composer while signed in to @noven_digital. This avoids X API calls and API charges.
-Rule: never mark an item Published until its public X URL has been checked and recorded.
+Status: ready-to-schedule drafts; X-001 was reported published by the account owner, but its public URL has not yet been recorded.
+Account: @noven_digital
+Timezone: Europe/Istanbul
+Cadence: Monday, Wednesday and Friday at 18:30 Istanbul time.
 
-## Operating procedure
-1. Open https://x.com/compose/post while signed in to @noven_digital.
-2. Copy one approved draft below into the composer.
-3. Check text, line breaks, links and account identity.
-4. Publish manually in the X interface.
-5. Open the resulting public post and record its URL and timestamp in the log below.
+## Free publishing routes
 
-Do not use browser automation, scraping, unofficial endpoints, or any method that bypasses X access controls. No API requests are required for this workflow.
+### Option A — native X scheduler (no third-party service)
+X's web composer supports scheduling posts for free. While signed in as @noven_digital:
+1. Open https://x.com/compose/post.
+2. Paste a draft from the queue and check the account, text and link.
+3. Select the calendar/schedule icon, set the planned date and 18:30 Europe/Istanbul, then confirm scheduling.
+4. Verify the post appears in X's scheduled-posts list.
+
+This requires a one-time manual setup of the queue in X. Once scheduled, X publishes at the selected time without further action.
+
+### Option B — Buffer Free (optional)
+Buffer's official Free plan currently lists up to 3 connected channels and 10 scheduled posts per channel, and its supported networks include X. It is an external service, not an X-native feature. Use only the $0 Free plan; do not start a trial or enter a paid plan. Connect @noven_digital through Buffer's official OAuth flow and verify that the account is connected before scheduling.
+Official plan details: https://buffer.com/pricing
+X integration guide: https://support.buffer.com/articles/using-xtwitter-with-buffer-nA84XnWtuU
+
+Do not use X API credentials from NOVEN's Cloudflare Worker for scheduling. Do not make paid X API calls, use unofficial endpoints, scrape X, or bypass access controls.
 
 ## Queue
 
@@ -24,7 +34,7 @@ No hype. No invented results. Just experiments, evidence and lessons worth shari
 
 Follow: https://t.me/noven_ai
 
-Status: Ready
+Status: Reported published by account owner; public URL not yet recorded.
 
 ### X-002 — Start with the work
 AI is not a workflow.
@@ -37,7 +47,8 @@ Start with the task:
 
 Only then decide whether AI or automation belongs in the process.
 
-Status: Ready
+Scheduled target: Monday, 14 December 2026, 18:30 (Europe/Istanbul).
+Status: Ready to schedule.
 
 ### X-003 — Automate safely
 A reliable automation needs more than a successful run.
@@ -46,7 +57,8 @@ Define its owner, expected result, failure conditions and recovery path. Log imp
 
 The goal is not to hide failure. It is to make failure visible and recoverable.
 
-Status: Ready
+Scheduled target: Wednesday, 16 December 2026, 18:30 (Europe/Istanbul).
+Status: Ready to schedule.
 
 ### X-004 — Test the ordinary case and the messy one
 A workflow that works only with perfect input is not ready for real use.
@@ -55,7 +67,8 @@ Test missing fields, duplicate records, inconsistent dates and unexpected format
 
 Reliability lives at the edges.
 
-Status: Ready
+Scheduled target: Friday, 18 December 2026, 18:30 (Europe/Istanbul).
+Status: Ready to schedule.
 
 ### X-005 — Measure what remains
 Automation metrics should include the work people still have to do.
@@ -64,7 +77,8 @@ Track corrections, exceptions, failed runs and time spent reviewing output — n
 
 A system that moves 100 items but needs 40 fixes may not be saving much.
 
-Status: Ready
+Scheduled target: Monday, 21 December 2026, 18:30 (Europe/Istanbul).
+Status: Ready to schedule.
 
 ### X-006 — Build in public, with evidence
 A progress update should separate three things:
@@ -76,14 +90,17 @@ Show evidence where possible. State limitations. Correct mistakes openly.
 
 Trust grows when claims can be checked.
 
-Status: Ready
+Scheduled target: Wednesday, 23 December 2026, 18:30 (Europe/Istanbul).
+Status: Ready to schedule.
 
 ## Publication log
 | Draft | Status | Public X URL | Published at (Europe/Istanbul) |
 |---|---|---|---|
-| X-001 | Ready | — | — |
-| X-002 | Ready | — | — |
-| X-003 | Ready | — | — |
-| X-004 | Ready | — | — |
-| X-005 | Ready | — | — |
-| X-006 | Ready | — | — |
+| X-001 | Reported published; URL pending | — | Owner-reported; exact time not recorded |
+| X-002 | Ready to schedule | — | Target: 2026-12-14 18:30 |
+| X-003 | Ready to schedule | — | Target: 2026-12-16 18:30 |
+| X-004 | Ready to schedule | — | Target: 2026-12-18 18:30 |
+| X-005 | Ready to schedule | — | Target: 2026-12-21 18:30 |
+| X-006 | Ready to schedule | — | Target: 2026-12-23 18:30 |
+
+Rule: never mark a post Scheduled until it is visible in X's scheduled-posts list (or the connected scheduler's queue). Never mark Published until its public X URL has been checked and recorded.
