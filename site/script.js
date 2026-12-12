@@ -1,0 +1,1 @@
+const menu=document.getElementById("menu");const nav=document.getElementById("nav");if(menu&&nav){menu.addEventListener("click",()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));});}
