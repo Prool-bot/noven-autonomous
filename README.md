@@ -49,6 +49,7 @@ A successful dispatch request returns HTTP 204. This confirms that GitHub accept
 
 - `TELEGRAM_BOT_TOKEN`
 - `TELEGRAM_CHANNEL_ID` (currently `@noven_ai`)
+- `CRON_JOB_ORG_API_KEY` (cron-job.org API key; used by the Monitor to verify both external jobs)
 
 The GitHub token used by cron-job.org must be stored in cron-job.org's secure request-header configuration, not committed to this repository.
 
@@ -60,7 +61,8 @@ The monitor checks:
 - GitHub Actions has no internal `schedule` trigger;
 - Telegram bot identity and administrator/posting permissions;
 - channel API availability and subscriber count;
-- timestamp of the latest publicly visible channel post (36-hour freshness threshold).
+- timestamp of the latest publicly visible channel post (36-hour freshness threshold);
+- cron-job.org Publisher and Monitor jobs: existence, enabled state, workflow dispatch modes, HTTP method, authorization-header presence, timezone and exact schedule.
 
 The monitor currently reports problems by failing the workflow and writing diagnostics to its run log. It does not yet send private alerts or autonomously rewrite editorial content. Automated repair is limited to safe, deterministic fixes; editorial decisions and changes that could publish inaccurate content require review.
 
