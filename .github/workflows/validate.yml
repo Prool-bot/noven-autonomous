@@ -34,6 +34,22 @@ jobs:
           if (new Set(normalized).size !== normalized.length) throw new Error('Duplicate editorial posts detected.');
           console.log('EDITORIAL_QUEUE_VALID=' + queue.posts.length);
           NODE
+      - name: Validate website deployment metadata
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from 'node:fs/promises';
+          const base = 'https://noven-digital.oleh-protasoff.workers.dev/';
+          const html = await readFile('site/index.html', 'utf8');
+          const sitemap = await readFile('site/sitemap.xml', 'utf8');
+          const feed = await readFile('site/feed.xml', 'utf8');
+          const robots = await readFile('site/robots.txt', 'utf8');
+          const wrangler = JSON.parse(await readFile('wrangler.jsonc', 'utf8'));
+          if (!html.includes(`<link rel="canonical" href="${base}">`)) throw new Error('Canonical URL does not match production.');
+          if (!html.includes('application/ld+json') || !html.includes('application/rss+xml')) throw new Error('Structured data or RSS discovery metadata missing.');
+          if (!sitemap.includes(base) || !feed.includes(base) || !robots.includes(base + 'sitemap.xml')) throw new Error('Sitemap, RSS or robots URL does not match production.');
+          if (wrangler.assets?.directory !== './site') throw new Error('Wrangler static asset directory must be ./site.');
+          console.log('WEBSITE_METADATA_VALID=true');
+          NODE
       - name: Validate automation architecture
         run: |
           node --input-type=module <<'NODE'
