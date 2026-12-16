@@ -11,7 +11,7 @@ const queries = [
 ];
 const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
 const candidates = new Map();
-const successfulQueries = { "Hacker News": 0, Reddit: 0 };
+const successfulQueries = { "Hacker News": 0, "GitHub Issues": 0 };
 
 function score(text, points = 0) {
   const value = text.toLowerCase();
@@ -72,28 +72,32 @@ async function searchHackerNews(query) {
   }
 }
 
-async function searchReddit(query) {
-  const url = new URL("https://www.reddit.com/search.json");
-  url.searchParams.set("q", query);
-  url.searchParams.set("sort", "new");
-  url.searchParams.set("t", "week");
-  url.searchParams.set("limit", "15");
-  const data = await getJson(url, { accept: "application/json" });
-  successfulQueries.Reddit++;
-  for (const child of data.data?.children || []) {
-    const post = child.data || {};
-    const created = Number(post.created_utc || 0) * 1000;
-    if (created < cutoff || post.over_18 || post.stickied) continue;
-    const title = post.title || "";
-    const text = `${title} ${post.selftext || ""}`;
+async function searchGitHub(query) {
+  const url = new URL("https://api.github.com/search/issues");
+  url.searchParams.set("q", `${query} created:>${new Date(cutoff).toISOString().slice(0, 10)} is:issue`);
+  url.searchParams.set("sort", "updated");
+  url.searchParams.set("order", "desc");
+  url.searchParams.set("per_page", "15");
+  const data = await getJson(url, {
+    accept: "application/vnd.github+json",
+    "x-github-api-version": "2022-11-28"
+  });
+  successfulQueries["GitHub Issues"]++;
+  for (const issue of data.items || []) {
+    if (issue.pull_request) continue;
+    const created = new Date(issue.created_at);
+    if (!Number.isFinite(created.getTime()) || created.getTime() < cutoff) continue;
+    const title = issue.title || "";
+    const text = `${title} ${issue.body || ""}`;
+    const repo = String(issue.repository_url || "").split("/").slice(-2).join("/");
     const item = {
-      source: "Reddit", title,
-      url: `https://www.reddit.com${post.permalink}`,
-      discussion: `https://www.reddit.com${post.permalink}`,
-      author: post.author || "unknown", comments: Number(post.num_comments || 0),
-      points: Number(post.score || 0), created: new Date(created).toISOString(),
-      subreddit: post.subreddit || "",
-      score: score(text, Math.min(4, Math.floor(Number(post.num_comments || 0) / 5)))
+      source: "GitHub Issues", title,
+      url: issue.html_url, discussion: issue.html_url,
+      author: issue.user?.login || "unknown",
+      comments: Number(issue.comments || 0),
+      points: Number(issue.reactions?.total_count || 0),
+      created: created.toISOString(), repository: repo,
+      score: score(text, Math.min(4, Math.floor(Number(issue.comments || 0) / 5)))
     };
     candidates.set(item.discussion, item);
   }
@@ -101,9 +105,10 @@ async function searchReddit(query) {
 
 const failures = [];
 for (const query of queries) {
-  for (const [source, fn] of [["HN", searchHackerNews], ["Reddit", searchReddit]]) {
+  for (const [source, fn] of [["HN", searchHackerNews], ["GitHub", searchGitHub]]) {
     try { await fn(query); }
     catch (error) { failures.push(`${source} / ${query}: ${error.message}`); }
+    if (source === "GitHub") await new Promise(resolve => setTimeout(resolve, 6500));
   }
 }
 
@@ -117,8 +122,8 @@ const lines = [
   "# NOVEN Growth Radar",
   "",
   `Generated: ${date}`,
-  "Coverage: public Reddit and Hacker News discussions from the last 7 days.",
-  `Successful queries: Hacker News ${successfulQueries["Hacker News"]}/${queries.length}; Reddit ${successfulQueries.Reddit}/${queries.length}.`,
+  "Coverage: public Hacker News and GitHub issue discussions from the last 7 days.",
+  `Successful queries: Hacker News ${successfulQueries["Hacker News"]}/${queries.length}; GitHub Issues ${successfulQueries["GitHub Issues"]}/3.`,
   "This report discovers opportunities only. It does not follow, like, reply, message, or post automatically.",
   "",
   "## Recommended discussions",
@@ -145,7 +150,7 @@ lines.push("", "## Editorial guardrails", "", "- Prioritize genuine questions, a
 await mkdir("growth-radar", { recursive: true });
 await writeFile("growth-radar/report.md", lines.join("\n"), "utf8");
 await writeFile("growth-radar/report.json", JSON.stringify({ generated_at: date, coverage_days: 7, count: ranked.length, successful_queries: successfulQueries, candidates: ranked, failures }, null, 2), "utf8");
-console.log(`Growth Radar complete: ${ranked.length} ranked opportunities; HN ${successfulQueries["Hacker News"]}/${queries.length} and Reddit ${successfulQueries.Reddit}/${queries.length} queries succeeded; ${failures.length} source/query errors.`);
+console.log(`Growth Radar complete: ${ranked.length} ranked opportunities; HN ${successfulQueries["Hacker News"]}/${queries.length} and GitHub Issues ${successfulQueries["GitHub Issues"]}/3 queries succeeded; ${failures.length} source/query errors.`);
 if (Object.values(successfulQueries).every(count => count === 0)) {
   console.error("All discovery queries failed. Report retained for diagnostics; marking the workflow as failed.");
   process.exitCode = 1;
