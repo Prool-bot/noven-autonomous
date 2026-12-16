@@ -16,5 +16,6 @@
     {
       "binding": "OAUTH_KV"
     }
-  ]
+  ],
+  "previews": {}
 }
