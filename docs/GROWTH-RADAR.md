@@ -1,6 +1,6 @@
 # NOVEN Growth Radar — MVP
 
-The Growth Radar discovers public discussions on Reddit and Hacker News from the previous seven days, scores them for editorial relevance, deduplicates URLs, and creates Markdown/JSON reports.
+The Growth Radar discovers public discussions on Hacker News and GitHub Issues from the previous seven days, scores them for editorial relevance, deduplicates URLs, and creates Markdown/JSON reports.
 
 ## Run
 
@@ -14,7 +14,7 @@ After this workflow is merged into the default branch, GitHub Actions runs it da
 
 ## Current scope
 
-- Public Reddit search JSON endpoint and Hacker News Algolia Search API.
+- Hacker News Algolia Search API and unauthenticated GitHub Issues Search API. Reddit's public search endpoint returned HTTP 403 from GitHub Actions during the first live run, so it was removed rather than treated as a working source.
 - No API keys, paid services, browser automation, or additional secrets.
 - No automated follows, likes, replies, DMs, or public posts.
 - Human review is required before participating in a discussion.
@@ -32,4 +32,4 @@ Buffer Free includes a Community inbox. For X specifically, Free accounts receiv
 
 ## Next iteration
 
-Add private Telegram delivery only after a verified destination chat ID and an approved delivery path are available. Improve source resilience, history/deduplication, and quality scoring before enabling additional automation.
+Add private Telegram delivery only after a verified destination chat ID and an approved delivery path are available. Improve source resilience, history/deduplication, and quality scoring before enabling additional automation. The first live run found six Hacker News query responses and one ranked candidate; Reddit was blocked with HTTP 403 on all six queries. The next run replaces Reddit with GitHub Issues search and checks the source's unauthenticated search quota.
