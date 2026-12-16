@@ -145,4 +145,7 @@ await mkdir("growth-radar", { recursive: true });
 await writeFile("growth-radar/report.md", lines.join("\n"), "utf8");
 await writeFile("growth-radar/report.json", JSON.stringify({ generated_at: date, coverage_days: 7, count: ranked.length, successful_queries: successfulQueries, candidates: ranked, failures }, null, 2), "utf8");
 console.log(`Growth Radar complete: ${ranked.length} ranked opportunities; HN ${successfulQueries["Hacker News"]}/${queries.length} and Reddit ${successfulQueries.Reddit}/${queries.length} queries succeeded; ${failures.length} source/query errors.`);
-if (Object.values(successfulQueries).every(count => count === 0)) {\n  console.error("All discovery queries failed. Report retained for diagnostics; marking the workflow as failed.");\n  process.exitCode = 1;\n}
+if (Object.values(successfulQueries).every(count => count === 0)) {
+  console.error("All discovery queries failed. Report retained for diagnostics; marking the workflow as failed.");
+  process.exitCode = 1;
+}
