@@ -14,7 +14,7 @@ After this workflow is merged into the default branch, GitHub Actions runs it da
 
 ## Current scope
 
-- Hacker News Algolia Search API and unauthenticated GitHub Issues Search API. Reddit's public search endpoint returned HTTP 403 from GitHub Actions during the first live run, so it was removed rather than treated as a working source.
+- Hacker News Algolia Search API and unauthenticated GitHub Issues Search API (open issues only; excludes obvious digest/promo/coordination posts, bot accounts, and oversized threads). Reddit's public search endpoint returned HTTP 403 from GitHub Actions during the first live run, so it was removed rather than treated as a working source.
 - No API keys, paid services, browser automation, or additional secrets.
 - No automated follows, likes, replies, DMs, or public posts.
 - Human review is required before participating in a discussion.
