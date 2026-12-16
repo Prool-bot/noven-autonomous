@@ -74,7 +74,7 @@ async function searchHackerNews(query) {
 
 async function searchGitHub(query) {
   const url = new URL("https://api.github.com/search/issues");
-  url.searchParams.set("q", `${query} created:>${new Date(cutoff).toISOString().slice(0, 10)} is:issue`);
+  url.searchParams.set("q", `${query} created:>${new Date(cutoff).toISOString().slice(0, 10)} is:issue is:open`);
   url.searchParams.set("sort", "updated");
   url.searchParams.set("order", "desc");
   url.searchParams.set("per_page", "15");
@@ -85,6 +85,9 @@ async function searchGitHub(query) {
   successfulQueries["GitHub Issues"]++;
   for (const issue of data.items || []) {
     if (issue.pull_request) continue;
+    if (Number(issue.comments || 0) > 100) continue;
+    if (/\[bot\]$/i.test(issue.user?.login || "")) continue;
+    if (/product hunt|digest|weekly roundup|continued from|coordination|milestone|board:|highest priority|release planning/i.test(issue.title || "")) continue;
     const created = new Date(issue.created_at);
     if (!Number.isFinite(created.getTime()) || created.getTime() < cutoff) continue;
     const title = issue.title || "";
