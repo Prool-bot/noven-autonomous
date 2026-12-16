@@ -105,11 +105,14 @@ async function searchGitHub(query) {
 
 const failures = [];
 for (const query of queries) {
-  for (const [source, fn] of [["HN", searchHackerNews], ["GitHub", searchGitHub]]) {
-    try { await fn(query); }
-    catch (error) { failures.push(`${source} / ${query}: ${error.message}`); }
-    if (source === "GitHub") await new Promise(resolve => setTimeout(resolve, 6500));
-  }
+  try { await searchHackerNews(query); }
+  catch (error) { failures.push(`Hacker News / ${query}: ${error.message}`); }
+}
+const githubQueries = ["AI workflow automation", "no-code automation", "AI agents productivity"];
+for (const query of githubQueries) {
+  try { await searchGitHub(query); }
+  catch (error) { failures.push(`GitHub Issues / ${query}: ${error.message}`); }
+  await new Promise(resolve => setTimeout(resolve, 6500));
 }
 
 const ranked = [...candidates.values()]
@@ -123,7 +126,7 @@ const lines = [
   "",
   `Generated: ${date}`,
   "Coverage: public Hacker News and GitHub issue discussions from the last 7 days.",
-  `Successful queries: Hacker News ${successfulQueries["Hacker News"]}/${queries.length}; GitHub Issues ${successfulQueries["GitHub Issues"]}/3.`,
+  `Successful queries: Hacker News ${successfulQueries["Hacker News"]}/${queries.length}; GitHub Issues ${successfulQueries["GitHub Issues"]}/${githubQueries.length}.`,
   "This report discovers opportunities only. It does not follow, like, reply, message, or post automatically.",
   "",
   "## Recommended discussions",
@@ -134,7 +137,7 @@ for (const [index, item] of ranked.entries()) {
   lines.push(
     `### ${index + 1}. [${item.title.replace(/\[/g, "(").replace(/\]/g, ")")}](${item.discussion})`,
     `- Source: ${item.source}${item.subreddit ? ` / r/${item.subreddit}` : ""}`,
-    `- Author: u/${item.author} | Comments: ${item.comments} | Score: ${item.score}`,
+    `- Author: ${item.author} | ${item.repository ? `Repository: ${item.repository} | ` : ""}Comments: ${item.comments} | Score: ${item.score}`,
     `- Posted: ${item.created}`,
     "- Suggested approach: add a specific practical observation or ask one useful follow-up; do not paste a generic promotion.",
     ""
@@ -150,7 +153,7 @@ lines.push("", "## Editorial guardrails", "", "- Prioritize genuine questions, a
 await mkdir("growth-radar", { recursive: true });
 await writeFile("growth-radar/report.md", lines.join("\n"), "utf8");
 await writeFile("growth-radar/report.json", JSON.stringify({ generated_at: date, coverage_days: 7, count: ranked.length, successful_queries: successfulQueries, candidates: ranked, failures }, null, 2), "utf8");
-console.log(`Growth Radar complete: ${ranked.length} ranked opportunities; HN ${successfulQueries["Hacker News"]}/${queries.length} and GitHub Issues ${successfulQueries["GitHub Issues"]}/3 queries succeeded; ${failures.length} source/query errors.`);
+console.log(`Growth Radar complete: ${ranked.length} ranked opportunities; HN ${successfulQueries["Hacker News"]}/${queries.length} and GitHub Issues ${successfulQueries["GitHub Issues"]}/${githubQueries.length} queries succeeded; ${failures.length} source/query errors.`);
 if (Object.values(successfulQueries).every(count => count === 0)) {
   console.error("All discovery queries failed. Report retained for diagnostics; marking the workflow as failed.");
   process.exitCode = 1;
