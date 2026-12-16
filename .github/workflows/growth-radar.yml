@@ -1,6 +1,7 @@
 name: NOVEN Growth Radar
 
 on:
+  pull_request:
   workflow_dispatch:
   schedule:
     # Daily discovery run at 09:15 UTC (12:15 Türkiye time).
