@@ -1,3 +1,4 @@
+// Public-source discovery only; this script never performs platform engagement.
 import { writeFile, mkdir } from "node:fs/promises";
 
 const queries = [
