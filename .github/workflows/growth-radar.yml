@@ -1,0 +1,29 @@
+name: NOVEN Growth Radar
+
+on:
+  workflow_dispatch:
+  # Deliberately no GitHub schedule: cron-job.org remains the external scheduler.
+
+permissions:
+  contents: read
+
+concurrency:
+  group: noven-growth-radar
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Run public discussion discovery
+        run: node scripts/growth-radar.mjs
+      - name: Upload discovery report
+        uses: actions/upload-artifact@v4
+        with:
+          name: noven-growth-radar-${{ github.run_number }}
+          path: growth-radar/
+          if-no-files-found: error
+          retention-days: 14
