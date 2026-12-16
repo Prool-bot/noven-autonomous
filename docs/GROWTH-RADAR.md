@@ -8,6 +8,10 @@ GitHub → Actions → **NOVEN Growth Radar** → **Run workflow**.
 
 Download the artifact named `noven-growth-radar-<run number>`. The Markdown report contains ranked discussions and direct links, plus X search shortcuts.
 
+## Schedule
+
+After this workflow is merged into the default branch, GitHub Actions runs it daily at 09:15 UTC (12:15 Türkiye time). Manual dispatch remains available. This is a separate discovery workflow and does not modify or duplicate the existing Publisher/Monitor jobs.
+
 ## Current scope
 
 - Public Reddit search JSON endpoint and Hacker News Algolia Search API.
@@ -16,10 +20,10 @@ Download the artifact named `noven-growth-radar-<run number>`. The Markdown repo
 - Human review is required before participating in a discussion.
 - X discovery is provided as direct search shortcuts in this MVP; this workflow does not claim access to X's private or paid search API.
 
-## Scheduling
+## Community participation policy
 
-GitHub Actions schedules are intentionally not used because cron-job.org is the project's external scheduler. After the first manual test, add a dedicated cron-job.org job to dispatch this workflow daily. Do not reuse or modify the existing NOVEN Publisher/Monitor jobs.
+The report is a research and drafting aid. Do not automatically comment on Reddit or send unsolicited replies on X. X requires prior written and explicit approval for AI-powered automated reply bots; unsolicited replies based on keyword searches are not permitted. Use human-reviewed, genuinely relevant participation unless the platform has explicitly authorized a compliant opt-in automation.
 
 ## Next iteration
 
-Add Telegram delivery only after a verified private chat ID is available, and consider an AI reply-drafting stage only with a configured, cost-controlled model endpoint. Keep public engagement manual.
+Add private Telegram delivery only after a verified destination chat ID and an approved delivery path are available. Improve source resilience, history/deduplication, and quality scoring before enabling additional automation.
