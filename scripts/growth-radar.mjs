@@ -10,6 +10,7 @@ const queries = [
 ];
 const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
 const candidates = new Map();
+const successfulQueries = { "Hacker News": 0, Reddit: 0 };
 
 function score(text, points = 0) {
   const value = text.toLowerCase();
@@ -24,12 +25,27 @@ function score(text, points = 0) {
 }
 
 async function getJson(url, headers = {}) {
-  const response = await fetch(url, {
-    headers: { "user-agent": "NOVEN-GrowthRadar/1.0 (public research; no automated engagement)", ...headers },
-    signal: AbortSignal.timeout(15000)
-  });
-  if (!response.ok) throw new Error(`HTTP ${response.status} from ${new URL(url).hostname}`);
-  return response.json();
+  let lastError;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const response = await fetch(url, {
+        headers: { "user-agent": "NOVEN-GrowthRadar/1.1 (public research; no automated engagement)", ...headers },
+        signal: AbortSignal.timeout(12000)
+      });
+      if ((response.status === 429 || response.status >= 500) && attempt < 2) {
+        const retryAfter = Number(response.headers.get("retry-after") || 1);
+        await new Promise(resolve => setTimeout(resolve, Math.min(3000, Math.max(500, retryAfter * 1000))));
+        continue;
+      }
+      if (!response.ok) throw new Error(`HTTP ${response.status} from ${new URL(url).hostname}`);
+      return await response.json();
+    } catch (error) {
+      lastError = error;
+      if (attempt < 2 && !/HTTP 4(?!29)/.test(error.message)) await new Promise(resolve => setTimeout(resolve, 750));
+      else throw error;
+    }
+  }
+  throw lastError || new Error("Request failed without a response.");
 }
 
 async function searchHackerNews(query) {
@@ -124,5 +140,5 @@ lines.push("", "## Editorial guardrails", "", "- Prioritize genuine questions, a
 
 await mkdir("growth-radar", { recursive: true });
 await writeFile("growth-radar/report.md", lines.join("\n"), "utf8");
-await writeFile("growth-radar/report.json", JSON.stringify({ generated_at: date, coverage_days: 7, count: ranked.length, candidates: ranked, failures }, null, 2), "utf8");
-console.log(`Growth Radar complete: ${ranked.length} ranked opportunities; ${failures.length} source/query errors.`);
+await writeFile("growth-radar/report.json", JSON.stringify({ generated_at: date, coverage_days: 7, count: ranked.length, successful_queries: successfulQueries, candidates: ranked, failures }, null, 2), "utf8");
+console.log(`Growth Radar complete: ${ranked.length} ranked opportunities; HN ${successfulQueries["Hacker News"]}/${queries.length} and Reddit ${successfulQueries.Reddit}/${queries.length} queries succeeded; ${failures.length} source/query errors.`);\nif (Object.values(successfulQueries).every(count => count === 0)) {\n  console.error("All discovery queries failed. Report retained for diagnostics; marking the workflow as failed.");\n  process.exitCode = 1;\n}
