@@ -55,6 +55,7 @@ async function searchHackerNews(query) {
   url.searchParams.set("numericFilters", `created_at_i>${Math.floor(cutoff / 1000)},points>2`);
   url.searchParams.set("hitsPerPage", "15");
   const data = await getJson(url);
+  successfulQueries["Hacker News"]++;
   for (const hit of data.hits || []) {
     const title = hit.title || "";
     const text = `${title} ${hit.story_text || ""}`;
@@ -77,6 +78,7 @@ async function searchReddit(query) {
   url.searchParams.set("t", "week");
   url.searchParams.set("limit", "15");
   const data = await getJson(url, { accept: "application/json" });
+  successfulQueries.Reddit++;
   for (const child of data.data?.children || []) {
     const post = child.data || {};
     const created = Number(post.created_utc || 0) * 1000;
@@ -115,6 +117,7 @@ const lines = [
   "",
   `Generated: ${date}`,
   "Coverage: public Reddit and Hacker News discussions from the last 7 days.",
+  `Successful queries: Hacker News ${successfulQueries["Hacker News"]}/${queries.length}; Reddit ${successfulQueries.Reddit}/${queries.length}.`,
   "This report discovers opportunities only. It does not follow, like, reply, message, or post automatically.",
   "",
   "## Recommended discussions",
@@ -141,4 +144,5 @@ lines.push("", "## Editorial guardrails", "", "- Prioritize genuine questions, a
 await mkdir("growth-radar", { recursive: true });
 await writeFile("growth-radar/report.md", lines.join("\n"), "utf8");
 await writeFile("growth-radar/report.json", JSON.stringify({ generated_at: date, coverage_days: 7, count: ranked.length, successful_queries: successfulQueries, candidates: ranked, failures }, null, 2), "utf8");
-console.log(`Growth Radar complete: ${ranked.length} ranked opportunities; HN ${successfulQueries["Hacker News"]}/${queries.length} and Reddit ${successfulQueries.Reddit}/${queries.length} queries succeeded; ${failures.length} source/query errors.`);\nif (Object.values(successfulQueries).every(count => count === 0)) {\n  console.error("All discovery queries failed. Report retained for diagnostics; marking the workflow as failed.");\n  process.exitCode = 1;\n}
+console.log(`Growth Radar complete: ${ranked.length} ranked opportunities; HN ${successfulQueries["Hacker News"]}/${queries.length} and Reddit ${successfulQueries.Reddit}/${queries.length} queries succeeded; ${failures.length} source/query errors.`);
+if (Object.values(successfulQueries).every(count => count === 0)) {\n  console.error("All discovery queries failed. Report retained for diagnostics; marking the workflow as failed.");\n  process.exitCode = 1;\n}
