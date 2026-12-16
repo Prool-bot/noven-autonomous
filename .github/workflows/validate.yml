@@ -22,6 +22,7 @@ jobs:
           node --check scripts/monitor.mjs
           node --check scripts/cron-audit.mjs
           node --check scripts/cron-provision.mjs
+          node --check scripts/growth-radar.mjs
           node --check src/worker.js
       - name: Validate editorial queue
         run: |
