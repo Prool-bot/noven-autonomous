@@ -2,7 +2,9 @@ name: NOVEN Growth Radar
 
 on:
   workflow_dispatch:
-  # Deliberately no GitHub schedule: cron-job.org remains the external scheduler.
+  schedule:
+    # Daily discovery run at 09:15 UTC (12:15 Türkiye time).
+    - cron: "15 9 * * *"
 
 permissions:
   contents: read
