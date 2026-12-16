@@ -58,6 +58,7 @@ async function searchHackerNews(query) {
   const data = await getJson(url);
   successfulQueries["Hacker News"]++;
   for (const hit of data.hits || []) {
+    if (Number(hit.num_comments || 0) < 2) continue;
     const title = hit.title || "";
     const text = `${title} ${hit.story_text || ""}`;
     const link = hit.url || `https://news.ycombinator.com/item?id=${hit.objectID}`;
@@ -91,6 +92,7 @@ async function searchGitHub(query) {
     const created = new Date(issue.created_at);
     if (!Number.isFinite(created.getTime()) || created.getTime() < cutoff) continue;
     const title = issue.title || "";
+    if (!/\b(ai|llm|agent|automation|workflow|no[ -]?code|productivity|codex|chatgpt|model|transcription|voice|mcp|open source)\b/i.test(title)) continue;
     const text = `${title} ${issue.body || ""}`;
     const repo = String(issue.repository_url || "").split("/").slice(-2).join("/");
     const item = {
