@@ -28,7 +28,7 @@ The report is a research and drafting aid. Do not automatically comment on Reddi
 
 Buffer Community supports X/Twitter comments and mentions in its dashboard, where a person reviews and sends each reply. This is suitable for responding to people who engage with NOVEN's own posts; it is not an automated reply bot and does not turn keyword-search discoveries into permitted automated replies. Buffer's public API does not expose reading or replying to comments, so the existing Buffer API publisher must remain limited to publishing/scheduling posts. For relevant conversations found through X search, prepare a context-specific draft and open the original thread in X for a human to review and send.
 
-Buffer's Community interface is available on its plans, including the free offering according to Buffer's current help documentation. Confirm the current account's channel connection and feature availability in the Buffer dashboard before relying on it.
+Buffer Free includes a Community inbox. For X specifically, Free accounts receive new comments from the point the channel is connected; the 30-day comment backfill is a paid-plan feature. Mentions for a connected X brand can be reviewed in Buffer Community on web and supported mobile app versions. Replies are sent by a person in the Community interface; Buffer's API does not expose comment reading or reply actions. See [Buffer pricing](https://buffer.com/pricing), [X/Twitter in Buffer](https://support.buffer.com/en-us/articles/using-xtwitter-with-buffer-nA84XnWtuU), and [Buffer API limitations](https://support.buffer.com/en-us/articles/what-is-buffers-api-GtIYIQilz5).
 
 ## Next iteration
 
