@@ -23,6 +23,7 @@ jobs:
       - name: Run public discussion discovery
         run: node scripts/growth-radar.mjs
       - name: Upload discovery report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: noven-growth-radar-${{ github.run_number }}
