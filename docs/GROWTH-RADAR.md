@@ -8,14 +8,14 @@ GitHub → Actions → **NOVEN Growth Radar** → **Run workflow**.
 
 Download the artifact named `noven-growth-radar-<run number>`. The Markdown report contains ranked discussions and direct links, plus X search shortcuts.
 
-## Schedule
+## Scheduling
 
-After this workflow is merged into the default branch, GitHub Actions runs it daily at 09:15 UTC (12:15 Türkiye time). Manual dispatch remains available. This is a separate discovery workflow and does not modify or duplicate the existing Publisher/Monitor jobs.
+The workflow intentionally has no GitHub Actions `schedule` trigger. NOVEN uses cron-job.org as its external scheduler; this keeps scheduling consistent with the existing Publisher and Monitor architecture and avoids duplicate or competing schedulers. Until a dedicated cron-job.org Growth Radar job is provisioned and verified, run discovery manually using **Run workflow**. Do not claim daily automation is active before that external job exists and has been verified.
 
 ## Current scope
 
 - Hacker News Algolia Search API and unauthenticated GitHub Issues Search API (open issues only; requires a topic-relevant title and excludes obvious digest/promo/coordination posts, bot accounts, and oversized threads). Reddit's public search endpoint returned HTTP 403 from GitHub Actions during the first live run, so it was removed rather than treated as a working source.
-- No API keys, paid services, browser automation, or additional secrets.
+- No API keys, paid services, browser automation, or additional secrets are required by the discovery script.
 - No automated follows, likes, replies, DMs, or public posts.
 - Human review is required before participating in a discussion.
 - X discovery is provided as direct search shortcuts in this MVP; this workflow does not claim access to X's private or paid search API.
