@@ -131,8 +131,9 @@ const desired = [
 ];
 
 for (const item of desired) {
+  const expectedUrl = item.url || GITHUB_WORKFLOW_URL;
   const candidates = jobs.filter(job =>
-    job.title === item.title || (job.url || "") === GITHUB_WORKFLOW_URL
+    job.title === item.title || (job.url || "") === expectedUrl
   );
   const matches = [];
   for (const candidate of candidates) {
@@ -151,6 +152,7 @@ for (const item of desired) {
 
   const job = {
     ...common,
+    url: expectedUrl,
     title: item.title,
     schedule: item.schedule,
     extendedData: { headers: githubHeaders, body: item.body }
