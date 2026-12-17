@@ -15,6 +15,13 @@ const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
 const candidates = new Map();
 const successfulQueries = { "Hacker News stories": 0, "Hacker News Ask HN": 0, "GitHub Issues": 0 };
 
+function hasStrongTopicSignal(title, body = "") {
+  const strong = /\b(ai|artificial intelligence|llm|large language model|agent|agents|automation|workflow|no[ -]?code|chatgpt|claude|gemini|copilot|mcp|openai|voice ai|transcription)\b/i;
+  if (strong.test(title)) return true;
+  const bodySignals = (body.match(/\b(ai|artificial intelligence|llm|large language model|agent|agents|automation|workflow|no[ -]?code|chatgpt|claude|gemini|copilot|mcp|openai|voice ai|transcription)\b/gi) || []).length;
+  return bodySignals >= 2;
+}
+
 function score(text, points = 0) {
   const value = text.toLowerCase();
   let result = points;
@@ -62,7 +69,9 @@ async function searchHackerNews(query, tag = "story") {
   for (const hit of data.hits || []) {
     if (Number(hit.num_comments || 0) < 2) continue;
     const title = hit.title || "";
-    const text = `${title} ${hit.story_text || ""}`;
+    const body = hit.story_text || "";
+    if (!hasStrongTopicSignal(title, body)) continue;
+    const text = `${title} ${body}`;
     const link = hit.url || `https://news.ycombinator.com/item?id=${hit.objectID}`;
     const item = {
       source: "Hacker News", title, url: link,
