@@ -31,6 +31,21 @@
       "id": "X-007",
       "dueAt": "2026-12-25T15:30:00.000Z",
       "text": "AI can raise output while reducing understanding.\n\nPredict the change. Inspect the diff. Explain one decision. Rebuild a small part yourself.\n\nDelegation should build capability, not replace it.\n\nWhat do you keep hands-on? https://news.ycombinator.com/item?id=50906074"
+    },
+    {
+      "id": "X-008",
+      "dueAt": "2026-12-27T15:30:00.000Z",
+      "text": "An agent's permissions should match its task.\n\nRead-only access by default. Separate credentials for publishing. Explicit approval for irreversible actions. Logs that show what happened and when.\n\nAutonomy is safer when its boundaries are visible."
+    },
+    {
+      "id": "X-009",
+      "dueAt": "2026-12-29T15:30:00.000Z",
+      "text": "A dashboard should tell you what to do next.\n\nTrack the last successful run, data freshness, errors, retries and the actual output. A green workflow badge is not enough if the result never arrived.\n\nMeasure outcomes, not activity."
+    },
+    {
+      "id": "X-010",
+      "dueAt": "2026-12-31T15:30:00.000Z",
+      "text": "AI-assisted work needs a handoff contract.\n\nDefine what the agent may change, what evidence it must return, what it must never do, and when it must stop for a human.\n\nClear boundaries make autonomy useful."
     }
   ]
 }
