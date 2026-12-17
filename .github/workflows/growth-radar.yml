@@ -1,4 +1,5 @@
 name: NOVEN Growth Radar
+# Ranking filter refreshed: keep only actionable AI and automation discussions.
 
 on:
   pull_request:
