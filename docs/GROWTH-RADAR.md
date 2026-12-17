@@ -10,7 +10,7 @@ Download the artifact named `noven-growth-radar-<run number>`. The Markdown repo
 
 ## Scheduling
 
-The workflow intentionally has no GitHub Actions `schedule` trigger. NOVEN uses cron-job.org as its external scheduler; this keeps scheduling consistent with the existing Publisher and Monitor architecture and avoids duplicate or competing schedulers. Until a dedicated cron-job.org Growth Radar job is provisioned and verified, run discovery manually using **Run workflow**. Do not claim daily automation is active before that external job exists and has been verified.
+The workflow intentionally has no GitHub Actions `schedule` trigger. NOVEN uses cron-job.org as its external scheduler; this keeps scheduling consistent with the existing Publisher and Monitor architecture and avoids duplicate or competing schedulers. The provisioning script now defines a daily **NOVEN — Growth Radar** job at 09:00 Europe/Istanbul, alongside the existing Publisher and Monitor jobs. To create/update and verify the external jobs, run **GitHub → Actions → NOVEN cron-job.org provisioning → Run workflow**. Daily Growth Radar automation remains inactive until that provisioning workflow succeeds and the job is verified in cron-job.org. Until then, run discovery manually using **Run workflow**.
 
 ## Current scope
 
