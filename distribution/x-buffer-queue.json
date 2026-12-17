@@ -26,6 +26,11 @@
       "id": "X-006",
       "dueAt": "2026-12-23T15:30:00.000Z",
       "text": "A progress update should separate three things:\n1. what exists;\n2. what has been tested;\n3. what is still planned.\n\nShow evidence where possible. State limitations. Correct mistakes openly.\n\nTrust grows when claims can be checked."
+    },
+    {
+      "id": "X-007",
+      "dueAt": "2026-12-25T15:30:00.000Z",
+      "text": "AI can raise output while reducing understanding.\n\nPredict the change. Inspect the diff. Explain one decision. Rebuild a small part yourself.\n\nDelegation should build capability, not replace it.\n\nWhat do you keep hands-on? https://news.ycombinator.com/item?id=50906074"
     }
   ]
 }
