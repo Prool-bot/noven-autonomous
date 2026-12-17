@@ -110,6 +110,20 @@ const desired = [
       months: [-1],
       wdays: [-1]
     }
+  },
+  {
+    title: "NOVEN — Growth Radar",
+    mode: "growth-radar",
+    body: JSON.stringify({ ref: "main" }),
+    schedule: {
+      timezone: "Europe/Istanbul",
+      expiresAt: 0,
+      hours: [9],
+      mdays: [-1],
+      minutes: [0],
+      months: [-1],
+      wdays: [-1]
+    }
   }
 ];
 
@@ -163,6 +177,13 @@ for (const item of desired) {
   }
   if ((details.extendedData?.body || "") !== item.body) {
     throw new Error(`Final verification failed for "${item.title}": dispatch body mismatch.`);
+  }
+  const schedule = details.schedule || {};
+  const expectedSchedule = item.schedule;
+  for (const key of ["timezone", "hours", "mdays", "minutes", "months", "wdays"]) {
+    if (JSON.stringify(schedule[key]) !== JSON.stringify(expectedSchedule[key])) {
+      throw new Error(`Final verification failed for "${item.title}": schedule field "${key}" mismatch.`);
+    }
   }
   if (!details.extendedData?.headers || !Object.keys(details.extendedData.headers).some(k => k.toLowerCase() === "authorization")) {
     throw new Error(`Final verification failed for "${item.title}": GitHub authorization header is missing.`);
