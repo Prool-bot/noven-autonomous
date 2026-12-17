@@ -18,11 +18,11 @@ const successfulQueries = { "Hacker News stories": 0, "Hacker News Ask HN": 0, "
 function isRelevantDiscussion(title, body = "", source = "") {
   const t = title.toLowerCase();
   const b = body.slice(0, 5000).toLowerCase();
-  if (/\\b(mood|humanity|subsuming humanity|political|election|war|monorepo|weather|relationship)\\b/.test(t)) return false;
-  const directTitle = /\\b(ai|llm|agent|agents|automation|workflow|no[ -]?code|chatgpt|claude|gemini|copilot|mcp|openai|artificial intelligence|machine learning|vibe coding|ai era)\\b/i.test(title);
+  if (/\b(mood|humanity|subsuming humanity|political|election|war|monorepo|weather|relationship)\b/.test(t)) return false;
+  const directTitle = /\b(ai|llm|agent|agents|automation|workflow|no[ -]?code|chatgpt|claude|gemini|copilot|mcp|openai|artificial intelligence|machine learning|vibe coding|ai era)\b/i.test(title);
   if (directTitle) return true;
-  const usefulContext = /\\b(productivity|learning|learn|skills|skill|coding|developer|software|workflow|automation|tool|tools|assistant|model|language model|artificial intelligence)\\b/i.test(b);
-  const repeatedAI = (b.match(/\\b(ai|llm|agent|agents|automation|chatgpt|claude|gemini|copilot|mcp|openai)\\b/gi) || []).length;
+  const usefulContext = /\b(productivity|learning|learn|skills|skill|coding|developer|software|workflow|automation|tool|tools|assistant|model|language model|artificial intelligence)\b/i.test(b);
+  const repeatedAI = (b.match(/\b(ai|llm|agent|agents|automation|chatgpt|claude|gemini|copilot|mcp|openai)\b/gi) || []).length;
   return usefulContext && repeatedAI >= (source === "Hacker News" ? 2 : 3);
 }
 
