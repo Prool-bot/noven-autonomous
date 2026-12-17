@@ -15,11 +15,15 @@ const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
 const candidates = new Map();
 const successfulQueries = { "Hacker News stories": 0, "Hacker News Ask HN": 0, "GitHub Issues": 0 };
 
-function hasStrongTopicSignal(title, body = "") {
-  const strong = /\b(ai|artificial intelligence|llm|large language model|agent|agents|automation|workflow|no[ -]?code|chatgpt|claude|gemini|copilot|mcp|openai|voice ai|transcription)\b/i;
-  if (strong.test(title)) return true;
-  const bodySignals = (body.match(/\b(ai|artificial intelligence|llm|large language model|agent|agents|automation|workflow|no[ -]?code|chatgpt|claude|gemini|copilot|mcp|openai|voice ai|transcription)\b/gi) || []).length;
-  return bodySignals >= 2;
+function isRelevantDiscussion(title, body = "", source = "") {
+  const t = title.toLowerCase();
+  const b = body.slice(0, 5000).toLowerCase();
+  if (/\\b(mood|humanity|subsuming humanity|political|election|war|monorepo|weather|relationship)\\b/.test(t)) return false;
+  const directTitle = /\\b(ai|llm|agent|agents|automation|workflow|no[ -]?code|chatgpt|claude|gemini|copilot|mcp|openai|artificial intelligence|machine learning|vibe coding|ai era)\\b/i.test(title);
+  if (directTitle) return true;
+  const usefulContext = /\\b(productivity|learning|learn|skills|skill|coding|developer|software|workflow|automation|tool|tools|assistant|model|language model|artificial intelligence)\\b/i.test(b);
+  const repeatedAI = (b.match(/\\b(ai|llm|agent|agents|automation|chatgpt|claude|gemini|copilot|mcp|openai)\\b/gi) || []).length;
+  return usefulContext && repeatedAI >= (source === "Hacker News" ? 2 : 3);
 }
 
 function score(text, points = 0) {
@@ -70,7 +74,7 @@ async function searchHackerNews(query, tag = "story") {
     if (Number(hit.num_comments || 0) < 2) continue;
     const title = hit.title || "";
     const body = hit.story_text || "";
-    if (!hasStrongTopicSignal(title, body)) continue;
+    if (!hasStrongTopicSignal(title, body) || !isRelevantDiscussion(title, body, "Hacker News")) continue;
     const text = `${title} ${body}`;
     const link = hit.url || `https://news.ycombinator.com/item?id=${hit.objectID}`;
     const item = {
@@ -107,6 +111,7 @@ async function searchGitHub(query) {
     if (!Number.isFinite(created.getTime()) || created.getTime() < cutoff) continue;
     const title = issue.title || "";
     if (!/\b(ai|llm|agent|automation|workflow|no[ -]?code|productivity|codex|chatgpt|model|transcription|voice|mcp|open source)\b/i.test(title)) continue;
+    if (!isRelevantDiscussion(title, issue.body || "", "GitHub Issues")) continue;
     const text = `${title} ${issue.body || ""}`;
     const repo = String(issue.repository_url || "").split("/").slice(-2).join("/");
     const item = {
