@@ -74,7 +74,7 @@ async function searchHackerNews(query, tag = "story") {
     if (Number(hit.num_comments || 0) < 2) continue;
     const title = hit.title || "";
     const body = hit.story_text || "";
-    if (!hasStrongTopicSignal(title, body) || !isRelevantDiscussion(title, body, "Hacker News")) continue;
+    if (!isRelevantDiscussion(title, body, "Hacker News")) continue;
     const text = `${title} ${body}`;
     const link = hit.url || `https://news.ycombinator.com/item?id=${hit.objectID}`;
     const item = {
