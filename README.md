@@ -15,7 +15,7 @@ The monitor is implemented in `scripts/monitor.mjs`. It fails the workflow when 
 
 ## cron-job.org configuration
 
-Both external jobs call the GitHub Actions workflow-dispatch endpoint:
+The Publisher and Monitor call the publish workflow-dispatch endpoint; Growth Radar calls its dedicated workflow-dispatch endpoint:
 
 `POST https://api.github.com/repos/Prool-bot/noven-autonomous/actions/workflows/publish.yml/dispatches`
 
@@ -42,6 +42,7 @@ Configured cron-job.org schedules use the `Europe/Istanbul` timezone:
 
 - Monitor: 00:00, 06:00, 12:00 and 18:00 every day.
 - Publish: 18:00 every day.
+- Growth Radar: 09:00 every day; dispatches `.github/workflows/growth-radar.yml` with `{"ref":"main"}`.
 
 A successful dispatch request returns HTTP 204. This confirms that GitHub accepted the workflow request, not that the workflow itself passed. The workflow run must also be checked for its final conclusion.
 
@@ -74,12 +75,12 @@ Accuracy over volume; transparency about experiments and limitations; no fake en
 
 The manual workflow **Actions → NOVEN cron-job.org provisioning → Run workflow** creates or updates two enabled jobs through the cron-job.org REST API. It locates the existing account job titled `NGO Grants Bot` and reuses only its GitHub request headers in memory; the Authorization value is never printed or written to the repository. The cron-job.org API key is supplied through the `CRON_JOB_ORG_API_KEY` Actions secret.
 
-The workflow is idempotent and targets only these two jobs:
+The workflow is idempotent and targets only these three jobs:
 
 - `NOVEN — Publisher`: daily at 18:00, `Europe/Istanbul`, dispatch input `mode=publish`.
 - `NOVEN — Monitor`: at 00:00, 06:00, 12:00 and 18:00, `Europe/Istanbul`, dispatch input `mode=monitor`.
 
-It verifies both configurations after creation/update. It does not modify any NGO Grants job or other unrelated cron job. The GitHub token copied from the existing job must have Actions write permission on this repository; if it does not, the next scheduled executions will fail and cron-job.org will report the HTTP error.
+It verifies all three configurations after creation/update. It does not modify any NGO Grants job or other unrelated cron job. The GitHub token copied from the existing job must have Actions write permission on this repository; if it does not, the next scheduled executions will fail and cron-job.org will report the HTTP error.
 
 ## cron-job.org API audit
 
