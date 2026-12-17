@@ -1,6 +1,12 @@
 name: NOVEN cron-job.org provisioning
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/cron-provision.mjs"
+      - ".github/workflows/cron-provision.yml"
   workflow_dispatch:
 
 permissions:
