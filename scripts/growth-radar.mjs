@@ -89,8 +89,7 @@ async function searchGitHub(query) {
     const commentCount = Number(issue.comments || 0);
     if (commentCount < 1 || commentCount > 60) continue;
     if (/\[bot\]$/i.test(issue.user?.login || "")) continue;
-    const title = issue.title || "";
-    if (/product hunt|digest|weekly roundup|continued from|coordination|milestone|board:|highest priority|release planning|rollup|trend report|phase:|inbox|status|roadmap|tracking/i.test(title)) continue;
+    if (/product hunt|digest|weekly roundup|continued from|coordination|milestone|board:|highest priority|release planning|rollup|trend report|phase:|inbox|status|roadmap|tracking/i.test(issue.title || "")) continue;
     if ((issue.labels || []).some(label => /^(epic|tracking|coordination|rollup)$/i.test(label.name || ""))) continue;
     if (/news-radar|awesome-list|awesome-ai/i.test(issue.repository_url || "")) continue;
     const created = new Date(issue.created_at);
