@@ -2,6 +2,12 @@ name: NOVEN Growth Radar
 
 on:
   pull_request:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/growth-radar.mjs"
+      - ".github/workflows/growth-radar.yml"
   workflow_dispatch:
 
 permissions:
