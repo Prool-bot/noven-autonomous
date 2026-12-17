@@ -2,6 +2,12 @@ name: NOVEN — Free X publishing via Buffer
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "distribution/x-buffer-queue.json"
+      - ".github/workflows/buffer-x-publisher.yml"
   schedule:
     - cron: "0 12 * * *"
 
