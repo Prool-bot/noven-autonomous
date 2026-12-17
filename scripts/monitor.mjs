@@ -93,7 +93,7 @@ async function verifyCronSchedule() {
       throw new Error(`"${item.title}" is disabled or its dispatch/schedule configuration has drifted.`);
     }
   }
-  pass("cron-job.org scheduler", "Publisher and Monitor jobs are enabled with the expected workflow modes and Istanbul schedules.");
+  pass("cron-job.org scheduler", "Publisher, Monitor and Growth Radar jobs are enabled with the expected workflow endpoints, modes and Europe/Istanbul schedules.");
 }
 
 try {
