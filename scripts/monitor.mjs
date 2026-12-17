@@ -65,10 +65,12 @@ async function verifyCronSchedule() {
     if (!response.ok) throw new Error(`cron-job.org API returned HTTP ${response.status}.`);
     return response.json();
   }
-  const expectedUrl = "https://api.github.com/repos/Prool-bot/noven-autonomous/actions/workflows/publish.yml/dispatches";
+  const publishUrl = "https://api.github.com/repos/Prool-bot/noven-autonomous/actions/workflows/publish.yml/dispatches";
+  const growthRadarUrl = "https://api.github.com/repos/Prool-bot/noven-autonomous/actions/workflows/growth-radar.yml/dispatches";
   const expected = [
-    { title: "NOVEN — Publisher", mode: "publish", hours: [18] },
-    { title: "NOVEN — Monitor", mode: "monitor", hours: [0, 6, 12, 18] }
+    { title: "NOVEN — Publisher", url: publishUrl, body: JSON.stringify({ ref: "main", inputs: { mode: "publish" } }), hours: [18] },
+    { title: "NOVEN — Monitor", url: publishUrl, body: JSON.stringify({ ref: "main", inputs: { mode: "monitor" } }), hours: [0, 6, 12, 18] },
+    { title: "NOVEN — Growth Radar", url: growthRadarUrl, body: JSON.stringify({ ref: "main" }), hours: [9] }
   ];
   const listing = await cronApi("/jobs");
   if (listing.someFailed) throw new Error("cron-job.org returned an incomplete job list.");
@@ -78,12 +80,11 @@ async function verifyCronSchedule() {
     const result = await cronApi(`/jobs/${matches[0].jobId}`);
     const job = result.jobDetails || {};
     const extended = job.extendedData || {};
-    let mode = "";
-    try { mode = JSON.parse(extended.body || "").inputs?.mode || ""; } catch {}
     const schedule = job.schedule || {};
     const sameHours = JSON.stringify([...(schedule.hours || [])].sort((a,b) => a-b)) === JSON.stringify([...item.hours].sort((a,b) => a-b));
     const authPresent = Object.keys(extended.headers || {}).some(key => key.toLowerCase() === "authorization");
-    if (!job.enabled || job.url !== expectedUrl || job.requestMethod !== 1 || mode !== item.mode ||
+    if (!job.enabled || job.url !== item.url || job.requestMethod !== 1 ||
+        (extended.body || "") !== item.body ||
         schedule.timezone !== "Europe/Istanbul" || !sameHours ||
         JSON.stringify(schedule.minutes || []) !== "[0]" ||
         JSON.stringify(schedule.mdays || []) !== "[-1]" ||
