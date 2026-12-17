@@ -46,6 +46,21 @@
       "id": "X-010",
       "dueAt": "2026-12-31T15:30:00.000Z",
       "text": "AI-assisted work needs a handoff contract.\n\nDefine what the agent may change, what evidence it must return, what it must never do, and when it must stop for a human.\n\nClear boundaries make autonomy useful."
+    },
+    {
+      "id": "X-011",
+      "dueAt": "2027-01-02T15:30:00.000Z",
+      "text": "A good AI evaluation starts with a baseline.\n\nMeasure the task without AI: time, error rate, review effort and outcome quality. Then compare the assisted workflow against the same criteria.\n\nFaster is useful only if the result is still good."
+    },
+    {
+      "id": "X-012",
+      "dueAt": "2027-01-04T15:30:00.000Z",
+      "text": "Every useful automation needs a graceful failure path.\n\nIf data is missing, a service is unavailable or confidence is low, stop safely. Preserve the context, explain what failed and route the exception to a person.\n\nReliable systems know when not to proceed."
+    },
+    {
+      "id": "X-013",
+      "dueAt": "2027-01-06T15:30:00.000Z",
+      "text": "Don't automate a process you cannot explain.\n\nMap the inputs, decisions, handoffs and exceptions first. Remove unnecessary steps. Then automate the stable parts and keep judgment where it matters.\n\nClarity before complexity."
     }
   ]
 }
