@@ -4,6 +4,8 @@ if (!apiKey) throw new Error("Missing CRON_JOB_ORG_API_KEY secret.");
 const API = "https://api.cron-job.org";
 const GITHUB_WORKFLOW_URL =
   "https://api.github.com/repos/Prool-bot/noven-autonomous/actions/workflows/publish.yml/dispatches";
+const GITHUB_GROWTH_RADAR_URL =
+  "https://api.github.com/repos/Prool-bot/noven-autonomous/actions/workflows/growth-radar.yml/dispatches";
 
 const apiHeaders = {
   Authorization: `Bearer ${apiKey}`,
@@ -114,6 +116,7 @@ const desired = [
   {
     title: "NOVEN — Growth Radar",
     mode: "growth-radar",
+    url: GITHUB_GROWTH_RADAR_URL,
     body: JSON.stringify({ ref: "main" }),
     schedule: {
       timezone: "Europe/Istanbul",
@@ -172,7 +175,7 @@ for (const item of desired) {
   }
   const detailsResponse = await cronApi(`/jobs/${candidates[0].jobId}`);
   const details = detailsResponse.jobDetails;
-  if (!details.enabled || details.url !== GITHUB_WORKFLOW_URL || details.requestMethod !== 1) {
+  if (!details.enabled || details.url !== (item.url || GITHUB_WORKFLOW_URL) || details.requestMethod !== 1) {
     throw new Error(`Final verification failed for "${item.title}": job is disabled or misconfigured.`);
   }
   if ((details.extendedData?.body || "") !== item.body) {
