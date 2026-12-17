@@ -4,6 +4,8 @@ import { writeFile, mkdir } from "node:fs/promises";
 const queries = [
   "AI workflow automation",
   "AI tools productivity",
+  "AI",
+  "agent",
   "no-code automation",
   "AI agents practical use",
   "AI tools limitations",
@@ -17,7 +19,7 @@ function score(text, points = 0) {
   const value = text.toLowerCase();
   let result = points;
   for (const [pattern, weight] of [
-    [/\bquestion\b|\bhow do you\b|\bwhat tool\b|\banyone using\b|\bwhat works\b/, 4],
+    [/\bquestion\b|\bhow (do|can|should) i\b|\bhow do you\b|\bwhat tool\b|\banyone using\b|\bwhat works\b/, 4],
     [/\bworkflow\b|\bautomation\b|\bno.code\b|\bai agent\b/, 3],
     [/\bproductivity\b|\btime saving\b|\bopen source\b|\bindie hacker\b/, 2],
     [/\blaunch\b|\bpromo\b|\bwaitlist\b|\bdiscount\b|\btoken\b/, -4]
@@ -88,7 +90,7 @@ async function searchGitHub(query) {
     if (issue.pull_request) continue;
     const commentCount = Number(issue.comments || 0);
     if (commentCount < 1 || commentCount > 60) continue;
-    if (/\[bot\]$/i.test(issue.user?.login || "")) continue;
+    if (issue.user?.type === "Bot" || /\[bot\]$/i.test(issue.user?.login || "")) continue;
     if (/product hunt|digest|weekly roundup|continued from|coordination|milestone|board:|highest priority|release planning|rollup|trend report|phase:|inbox|status|roadmap|tracking/i.test(issue.title || "")) continue;
     if ((issue.labels || []).some(label => /^(epic|tracking|coordination|rollup)$/i.test(label.name || ""))) continue;
     if (/news-radar|awesome-list|awesome-ai/i.test(issue.repository_url || "")) continue;
