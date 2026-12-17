@@ -11,7 +11,7 @@ const queries = [
 ];
 const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
 const candidates = new Map();
-const successfulQueries = { "Hacker News": 0, "GitHub Issues": 0 };
+const successfulQueries = { "Hacker News stories": 0, "Hacker News Ask HN": 0, "GitHub Issues": 0 };
 
 function score(text, points = 0) {
   const value = text.toLowerCase();
@@ -49,14 +49,14 @@ async function getJson(url, headers = {}) {
   throw lastError || new Error("Request failed without a response.");
 }
 
-async function searchHackerNews(query) {
+async function searchHackerNews(query, tag = "story") {
   const url = new URL("https://hn.algolia.com/api/v1/search_by_date");
   url.searchParams.set("query", query);
-  url.searchParams.set("tags", "story");
+  url.searchParams.set("tags", tag);
   url.searchParams.set("numericFilters", `created_at_i>${Math.floor(cutoff / 1000)},points>2`);
   url.searchParams.set("hitsPerPage", "15");
   const data = await getJson(url);
-  successfulQueries["Hacker News"]++;
+  successfulQueries[tag === "ask_hn" ? "Hacker News Ask HN" : "Hacker News stories"]++;
   for (const hit of data.hits || []) {
     if (Number(hit.num_comments || 0) < 2) continue;
     const title = hit.title || "";
@@ -113,8 +113,10 @@ async function searchGitHub(query) {
 
 const failures = [];
 for (const query of queries) {
-  try { await searchHackerNews(query); }
-  catch (error) { failures.push(`Hacker News / ${query}: ${error.message}`); }
+  try { await searchHackerNews(query, "story"); }
+  catch (error) { failures.push(`Hacker News stories / ${query}: ${error.message}`); }
+  try { await searchHackerNews(query, "ask_hn"); }
+  catch (error) { failures.push(`Hacker News Ask HN / ${query}: ${error.message}`); }
 }
 const githubQueries = ["AI workflow automation", "no-code automation", "AI agents productivity"];
 for (const query of githubQueries) {
@@ -134,7 +136,7 @@ const lines = [
   "",
   `Generated: ${date}`,
   "Coverage: public Hacker News and GitHub issue discussions from the last 7 days.",
-  `Successful queries: Hacker News ${successfulQueries["Hacker News"]}/${queries.length}; GitHub Issues ${successfulQueries["GitHub Issues"]}/${githubQueries.length}.`,
+  `Successful queries: Hacker News stories ${successfulQueries["Hacker News stories"]}/${queries.length}; Ask HN ${successfulQueries["Hacker News Ask HN"]}/${queries.length}; GitHub Issues ${successfulQueries["GitHub Issues"]}/${githubQueries.length}.`,
   "This report discovers opportunities only. It does not follow, like, reply, message, or post automatically.",
   "",
   "## Recommended discussions",
@@ -161,7 +163,7 @@ lines.push("", "## Editorial guardrails", "", "- Prioritize genuine questions, a
 await mkdir("growth-radar", { recursive: true });
 await writeFile("growth-radar/report.md", lines.join("\n"), "utf8");
 await writeFile("growth-radar/report.json", JSON.stringify({ generated_at: date, coverage_days: 7, count: ranked.length, successful_queries: successfulQueries, candidates: ranked, failures }, null, 2), "utf8");
-console.log(`Growth Radar complete: ${ranked.length} ranked opportunities; HN ${successfulQueries["Hacker News"]}/${queries.length} and GitHub Issues ${successfulQueries["GitHub Issues"]}/${githubQueries.length} queries succeeded; ${failures.length} source/query errors.`);
+console.log(`Growth Radar complete: ${ranked.length} ranked opportunities; HN stories ${successfulQueries["Hacker News stories"]}/${queries.length}, Ask HN ${successfulQueries["Hacker News Ask HN"]}/${queries.length}, GitHub Issues ${successfulQueries["GitHub Issues"]}/${githubQueries.length} queries succeeded; ${failures.length} source/query errors.`);
 if (Object.values(successfulQueries).every(count => count === 0)) {
   console.error("All discovery queries failed. Report retained for diagnostics; marking the workflow as failed.");
   process.exitCode = 1;
