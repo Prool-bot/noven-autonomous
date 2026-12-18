@@ -268,7 +268,17 @@ async function handleAppBearerCheck(request, env) {
   if (!env.NOVEN_OAUTH_ADMIN_KEY || !env.OAUTH_KV || !env.X_APP_BEARER_TOKEN) {
     return json({ error: "App-only Bearer diagnostic is not configured." }, 503);
   }
-  const form = await request.formData();
+  const contentType = request.headers.get("Content-Type") || "";
+  const normalizedContentType = contentType.toLowerCase().split(";")[0].trim();
+  if (normalizedContentType !== "multipart/form-data" && normalizedContentType !== "application/x-www-form-urlencoded") {
+    return json({ error: "Expected a form body with Content-Type multipart/form-data or application/x-www-form-urlencoded." }, 400);
+  }
+  let form;
+  try {
+    form = await request.formData();
+  } catch {
+    return json({ error: "The submitted form body is invalid." }, 400);
+  }
   if (!await adminAllowed(request, env, form.get("admin_key"))) {
     return json({ error: "Access denied or temporary attempt limit reached." }, 403);
   }
