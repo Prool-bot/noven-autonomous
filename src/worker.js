@@ -269,7 +269,8 @@ async function handleAppBearerCheck(request, env) {
     return json({ error: "App-only Bearer diagnostic is not configured." }, 503);
   }
   const contentType = request.headers.get("Content-Type") || "";
-  if (!/^multipart\\/form-data(?:\\s*;|$)|^application\\/x-www-form-urlencoded(?:\\s*;|$)/i.test(contentType)) {
+  const normalizedContentType = contentType.toLowerCase().split(";")[0].trim();
+  if (normalizedContentType !== "multipart/form-data" && normalizedContentType !== "application/x-www-form-urlencoded") {
     return json({ error: "Expected a form body with Content-Type multipart/form-data or application/x-www-form-urlencoded." }, 400);
   }
   let form;
