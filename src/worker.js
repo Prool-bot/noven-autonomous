@@ -263,6 +263,42 @@ async function handleXWebhook(request, env) {
   return json({ received: true, processed: false, event_type: record.event_type });
 }
 
+async function handleAppBearerCheck(request, env) {
+  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { Allow: "POST" });
+  if (!env.NOVEN_OAUTH_ADMIN_KEY || !env.OAUTH_KV || !env.X_APP_BEARER_TOKEN) {
+    return json({ error: "App-only Bearer diagnostic is not configured." }, 503);
+  }
+  const form = await request.formData();
+  if (!await adminAllowed(request, env, form.get("admin_key"))) {
+    return json({ error: "Access denied or temporary attempt limit reached." }, 403);
+  }
+  let upstream;
+  try {
+    upstream = await fetch("https://api.x.com/2/users/by/username/noven_digital?user.fields=id,username", {
+      method: "GET",
+      headers: { Authorization: `Bearer ${env.X_APP_BEARER_TOKEN}`, Accept: "application/json" },
+      signal: AbortSignal.timeout(12000)
+    });
+  } catch {
+    return json({ ok: false, stage: "network", message: "Could not reach X API. No credential values were exposed." }, 502);
+  }
+  let payload = {};
+  try { payload = await upstream.json(); } catch {}
+  if (upstream.ok && payload?.data?.id) {
+    return json({ ok: true, authenticated: true, endpoint: "users/by/username", account: payload.data.username, user_id: payload.data.id, note: "One read-only X API request completed." });
+  }
+  const safeErrors = Array.isArray(payload?.errors)
+    ? payload.errors.map(item => ({ title: item.title || null, type: item.type || null, detail: item.detail || null, status: item.status || null }))
+    : [];
+  return json({
+    ok: false,
+    authenticated: upstream.status !== 401 && upstream.status !== 403,
+    http_status: upstream.status,
+    errors: safeErrors,
+    note: "X rejected the lookup or the app lacks endpoint access. No token was returned."
+  }, 200);
+}
+
 async function handleRefresh(request, env) {
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { Allow: "POST" });
   if (!env.NOVEN_OAUTH_ADMIN_KEY || !env.OAUTH_KV || !env.OAUTH_ENCRYPTION_KEY || !env.X_CLIENT_ID || !env.X_CLIENT_SECRET) {
@@ -358,6 +394,7 @@ form?.addEventListener("submit", async (event) => {
         next_step: "Review the draft. This endpoint never publishes or sends the draft to X."
       });
     }
+    if (url.pathname === "/oauth/x/app-bearer-check") return handleAppBearerCheck(request, env);
     if (url.pathname === "/oauth/x/refresh") return handleRefresh(request, env);
     if (url.pathname === "/oauth/x/health") {
       // Expose presence checks only. Never return secret values or lengths.
