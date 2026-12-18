@@ -22,7 +22,7 @@ function isRelevantDiscussion(title, body = "", source = "") {
   // Remove promotional, meta, and unrelated discussions before scoring.
   if (/\b(mood|humanity|subsuming humanity|political|election|war|monorepo|weather|relationship)\b/.test(t)) return false;
   if (/^\s*\((meta|campaign|promo|announcement)\)/i.test(title)) return false;
-  if (source === "GitHub Issues" && /\\b(readme|repository description|topics|documentation|docs:|positioning|metadata|copy)\\b/i.test(title)) return false;
+  if (source === "GitHub Issues" && /\b(readme|repository description|topics|documentation|docs:|positioning|metadata|copy)\b/i.test(title)) return false;
   if (/\b(mcp|automation|workflow)\b/.test(t) && !/\b(ai|llm|agent|agents|chatgpt|claude|gemini|copilot|openai|artificial intelligence)\b/i.test(title)) return false;
 
   const coreAI = /\b(ai|llm|agent|agents|chatgpt|claude|gemini|copilot|openai|artificial intelligence|machine learning|generative ai)\b/i;
