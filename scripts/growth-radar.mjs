@@ -20,21 +20,21 @@ function isRelevantDiscussion(title, body = "", source = "") {
   const b = body.slice(0, 5000).toLowerCase();
 
   // Remove promotional, meta, and unrelated discussions before scoring.
-  if (/\\b(mood|humanity|subsuming humanity|political|election|war|monorepo|weather|relationship)\\b/.test(t)) return false;
-  if (/^\\s*\\((meta|campaign|promo|announcement)\\)/i.test(title)) return false;
-  if (/\\b(mcp|automation|workflow)\\b/.test(t) && !/\\b(ai|llm|agent|agents|chatgpt|claude|gemini|copilot|openai|artificial intelligence)\\b/i.test(title)) return false;
+  if (/\b(mood|humanity|subsuming humanity|political|election|war|monorepo|weather|relationship)\b/.test(t)) return false;
+  if (/^\s*\((meta|campaign|promo|announcement)\)/i.test(title)) return false;
+  if (/\b(mcp|automation|workflow)\b/.test(t) && !/\b(ai|llm|agent|agents|chatgpt|claude|gemini|copilot|openai|artificial intelligence)\b/i.test(title)) return false;
 
-  const coreAI = /\\b(ai|llm|agent|agents|chatgpt|claude|gemini|copilot|openai|artificial intelligence|machine learning|generative ai)\\b/i;
+  const coreAI = /\b(ai|llm|agent|agents|chatgpt|claude|gemini|copilot|openai|artificial intelligence|machine learning|generative ai)\b/i;
   if (source === "GitHub Issues") {
     // GitHub issue titles must explicitly concern AI/LLMs/agents; generic automation
     // and MCP infrastructure issues create too much noise.
     if (!coreAI.test(title)) return false;
-    return coreAI.test(b) && /\\b(problem|issue|bug|error|support|feature|workflow|model|prompt|tool|agent|automation|integration)\\b/i.test(b);
+    return coreAI.test(b) && /\b(problem|issue|bug|error|support|feature|workflow|model|prompt|tool|agent|automation|integration)\b/i.test(b);
   }
 
   if (coreAI.test(title)) return true;
-  const usefulContext = /\\b(productivity|learning|learn|skills|skill|coding|developer|software|workflow|automation|tool|tools|assistant|model|language model|artificial intelligence)\\b/i.test(b);
-  const repeatedAI = (b.match(/\\b(ai|llm|agent|agents|chatgpt|claude|gemini|copilot|openai)\\b/gi) || []).length;
+  const usefulContext = /\b(productivity|learning|learn|skills|skill|coding|developer|software|workflow|automation|tool|tools|assistant|model|language model|artificial intelligence)\b/i.test(b);
+  const repeatedAI = (b.match(/\b(ai|llm|agent|agents|chatgpt|claude|gemini|copilot|openai)\b/gi) || []).length;
   return usefulContext && repeatedAI >= 2;
 }
 function score(text, points = 0) {
