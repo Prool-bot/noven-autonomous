@@ -210,6 +210,58 @@ async function handleCallback(request, env) {
   return safePage("X authorization saved", "OAuth tokens were encrypted and stored successfully. No X API read or test post was made.", 200, clear);
 }
 
+
+async function hmacSha256Base64(secret, message) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(message));
+  return btoa(String.fromCharCode(...new Uint8Array(signature)));
+}
+async function verifyXWebhookSignature(secret, message, supplied) {
+  if (!secret || !supplied || !supplied.startsWith("sha256=")) return false;
+  const expected = "sha256=" + await hmacSha256Base64(secret, message);
+  return constantTimeEqual(expected, supplied);
+}
+async function handleXWebhook(request, env) {
+  if (!env.X_CLIENT_SECRET || !env.OAUTH_KV) return json({ error: "Webhook is not configured." }, 503);
+  const url = new URL(request.url);
+  const signature = request.headers.get("X-Twitter-Webhooks-Signature-OAuth2") || "";
+  if (request.method === "GET") {
+    const crcToken = url.searchParams.get("crc_token") || "";
+    const nonce = url.searchParams.get("nonce") || "";
+    if (!/^[A-Za-z0-9_-]{48}$/.test(crcToken) || !nonce) return json({ error: "Invalid CRC request." }, 400);
+    const signedRequest = `crc_token=${crcToken}&nonce=${nonce}`;
+    if (!await verifyXWebhookSignature(env.X_CLIENT_SECRET, signedRequest, signature)) {
+      return json({ error: "Invalid CRC signature." }, 401);
+    }
+    return json({ response_token: "sha256=" + await hmacSha256Base64(env.X_CLIENT_SECRET, crcToken) });
+  }
+  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { Allow: "GET, POST" });
+  const raw = await request.arrayBuffer();
+  if (raw.byteLength > 256 * 1024) return json({ error: "Payload too large." }, 413);
+  const bytes = new Uint8Array(raw);
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.X_CLIENT_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const digest = await crypto.subtle.sign("HMAC", key, bytes);
+  const expected = "sha256=" + btoa(String.fromCharCode(...new Uint8Array(digest)));
+  if (!constantTimeEqual(expected, signature)) return json({ error: "Invalid webhook signature." }, 401);
+  let envelope;
+  try { envelope = JSON.parse(new TextDecoder().decode(raw)); } catch { return json({ error: "Invalid JSON." }, 400); }
+  const event = envelope?.data;
+  if (!event || typeof event.event_uuid !== "string" || typeof event.event_type !== "string") {
+    return json({ error: "Unrecognized event envelope." }, 400);
+  }
+  const eventKey = `x:webhook:event:${event.event_uuid}`;
+  if (await env.OAUTH_KV.get(eventKey)) return json({ received: true, duplicate: true });
+  const record = {
+    event_uuid: event.event_uuid,
+    event_type: event.event_type,
+    created_at: event.created_at || null,
+    tag: event.tag || null,
+    received_at: new Date().toISOString()
+  };
+  await env.OAUTH_KV.put(eventKey, JSON.stringify(record), { expirationTtl: 60 * 60 * 24 * 14 });
+  return json({ received: true, processed: false, event_type: record.event_type });
+}
+
 async function handleRefresh(request, env) {
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { Allow: "POST" });
   if (!env.NOVEN_OAUTH_ADMIN_KEY || !env.OAUTH_KV || !env.OAUTH_ENCRYPTION_KEY || !env.X_CLIENT_ID || !env.X_CLIENT_SECRET) {
@@ -262,6 +314,7 @@ form?.addEventListener("submit", async (event) => {
 });`;
       return response(script, 200, { "Content-Type": "text/javascript; charset=utf-8" });
     }
+    if (url.pathname === "/webhooks/x") return handleXWebhook(request, env);
     if (url.pathname === "/oauth/x/start") return handleStart(request, env);
     if (url.pathname === "/oauth/x/callback") return handleCallback(request, env);
 
