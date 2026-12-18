@@ -69,3 +69,14 @@ A successful callback confirms encrypted token storage only. It deliberately doe
 ### Refresh-token lifecycle
 
 When X returns a replacement refresh token, NOVEN stores it. If a refresh response omits a replacement refresh token but includes a new access token, NOVEN retains the previously stored refresh token rather than discarding it. If no new access token is returned, refresh fails safely and the existing encrypted record remains unchanged.
+
+
+## X Activity webhook receiver
+
+The Worker exposes `POST/GET /webhooks/x` at:
+
+`https://noven-digital.oleh-protasoff.workers.dev/webhooks/x`
+
+The endpoint uses the existing `X_CLIENT_SECRET` Worker secret to validate X CRC requests and HMAC signatures. No new credential is required. It stores only event metadata keyed by `event_uuid` in the existing `OAUTH_KV` namespace for 14 days; it does not store full post text, user profiles, or send replies.
+
+After deploying with `npx wrangler deploy`, register the webhook using the X API app-only Bearer Token through the official `POST /2/webhooks` endpoint. Do not paste the Bearer Token into GitHub or chat. The webhook must pass X's CRC check before it can be used. Event subscriptions are a separate step and should be created only after reviewing the event pricing and required user-context scopes. Initially subscribe only to events necessary for monitoring, and do not enable automated replies.
