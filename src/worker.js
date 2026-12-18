@@ -226,14 +226,15 @@ async function handleXWebhook(request, env) {
   const url = new URL(request.url);
   const signature = request.headers.get("X-Twitter-Webhooks-Signature-OAuth2") || "";
   if (request.method === "GET") {
-    const crcToken = url.searchParams.get("crc_token") || "";
-    const nonce = url.searchParams.get("nonce") || "";
-    if (!/^[A-Za-z0-9_-]{48}$/.test(crcToken) || !nonce) return json({ error: "Invalid CRC request." }, 400);
-    const signedRequest = `crc_token=${crcToken}&nonce=${nonce}`;
-    if (!await verifyXWebhookSignature(env.X_CLIENT_SECRET, signedRequest, signature)) {
-      return json({ error: "Invalid CRC signature." }, 401);
+    // X Activity API CRC: sign the raw crc_token with the OAuth 2.0 client secret.
+    // The CRC request does not carry an event-signature header or nonce.
+    const crcToken = url.searchParams.get("crc_token");
+    if (!crcToken || crcToken.length > 4096) {
+      return json({ error: "Missing or invalid CRC token." }, 400);
     }
-    return json({ response_token: "sha256=" + await hmacSha256Base64(env.X_CLIENT_SECRET, crcToken) });
+    return json({
+      response_token: "sha256=" + await hmacSha256Base64(env.X_CLIENT_SECRET, crcToken)
+    });
   }
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { Allow: "GET, POST" });
   const raw = await request.arrayBuffer();
