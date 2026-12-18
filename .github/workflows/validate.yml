@@ -53,6 +53,11 @@ jobs:
           if (wrangler.assets?.directory !== './site' || wrangler.assets?.binding !== 'ASSETS') throw new Error('Static assets binding is misconfigured.');
           if (wrangler.main !== './src/worker.js' || !wrangler.assets.run_worker_first?.includes('/oauth/x') || !wrangler.assets.run_worker_first?.includes('/oauth/x/*')) throw new Error('OAuth Worker routing is misconfigured.');
           if (wrangler.kv_namespaces?.[0]?.binding !== 'OAUTH_KV') throw new Error('OAuth KV binding is missing.');
+          if (wrangler.kv_namespaces?.[0]?.id !== 'b9fe01d5f9544d48820dcb17565eacab') throw new Error('Production OAuth KV namespace ID is missing or incorrect.');
+          if (!wrangler.assets.run_worker_first?.includes('/webhooks/x')) throw new Error('X webhook route is not routed through the Worker.');
+          const crcBlock = worker.slice(worker.indexOf('async function handleXWebhook'), worker.indexOf('async function handleRefresh'));
+          if (!crcBlock.includes('hmacSha256Base64(env.X_CLIENT_SECRET, crcToken)')) throw new Error('X CRC must HMAC the raw crc_token.');
+          if (crcBlock.includes('searchParams.get("nonce")') || crcBlock.includes('verifyXWebhookSignature(env.X_CLIENT_SECRET, signedRequest')) throw new Error('X CRC must not require a nonce or incoming signature header.');
           for (const required of ['tweet.read tweet.write users.read offline.access', 'code_challenge_method: "S256"', 'AES-GCM', 'oauth:state:', 'refresh_token', 'api.x.com/2/oauth2/token']) {
             if (!worker.includes(required)) throw new Error('OAuth security/flow check missing: ' + required);
           }
