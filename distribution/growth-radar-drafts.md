@@ -1,7 +1,7 @@
 # NOVEN Growth Radar — discussion drafts
 
 Generated: 2026-12-18
-Status: research and draft copy only. Nothing below has been posted.
+Status: research notes only. Nothing below has been posted. IMPORTANT: Hacker News explicitly prohibits generated or AI-edited comments and automated posting. The sample text below must NOT be copied, adapted, or posted on Hacker News. Retain only as internal analysis of discussion themes.
 
 ## 1. Ask HN: How do I stop getting dumber?
 Thread: https://news.ycombinator.com/item?id=50906074
@@ -35,6 +35,7 @@ Why this fits: It gives a concrete division of labor for the original example an
 
 ## Participation rules
 - Drafts are not publication approvals or evidence of engagement.
-- Do not post without an authenticated account session and a human review of the final thread context.
+- Hacker News: do not publish generated or AI-edited text, and do not automate posting. Its guidelines require comments to be written by the human participant. These examples are research notes only and must not be copied, adapted, or AI-edited for HN.
+- Do not automate public comments on any platform unless that platform permits the exact workflow and all required account permissions are in place.
 - Do not add promotional links or mention NOVEN unless directly relevant and genuinely requested.
 - Re-check that the thread is still active and the draft does not duplicate newer replies before participating.
