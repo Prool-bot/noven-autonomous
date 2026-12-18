@@ -61,6 +61,11 @@
       "id": "X-013",
       "dueAt": "2027-01-06T15:30:00.000Z",
       "text": "Don't automate a process you cannot explain.\n\nMap the inputs, decisions, handoffs and exceptions first. Remove unnecessary steps. Then automate the stable parts and keep judgment where it matters.\n\nClarity before complexity."
+    },
+    {
+      "id": "X-014",
+      "dueAt": "2027-01-08T15:30:00.000Z",
+      "text": "An AI result should carry its own provenance.\n\nShow which sources it used, what it inferred, what it changed and what still needs verification. A confident answer without traceable evidence is hard to review — and harder to trust."
     }
   ]
 }
